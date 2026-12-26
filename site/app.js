@@ -684,6 +684,13 @@ PROGRESS_BOARD: [█████████░] 87% | EXECUTION | Tasks 13/15`
       else if (sc.activeEdges.includes(edge)) path.classList.add("active");
     });
 
+    document.querySelectorAll(".topo-sheen").forEach((sheen) => {
+      const edge = sheen.getAttribute("data-sheen");
+      sheen.classList.remove("active", "amber");
+      if (sc.amberEdges.includes(edge)) sheen.classList.add("amber");
+      else if (sc.activeEdges.includes(edge)) sheen.classList.add("active");
+    });
+
     document.querySelectorAll(".topo-node").forEach((node) => {
       const id = node.getAttribute("data-node");
       node.classList.remove("active", "amber", "blocked", "dim");

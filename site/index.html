@@ -122,45 +122,59 @@
           </ul>
         </div>
 
-        <!-- Animated Live Git-Graph & Telemetry Visual -->
+        <!-- Refined Hairline Git Checkpoint & Worktree Visual -->
         <div class="hero-visual">
           <div class="emblem-stage">
-            <svg class="hero-graph-svg" viewBox="0 0 360 250" aria-label="Animated Project Brain parallel Git worktree flow">
-              <defs>
-                <filter id="nodeGlow" x="-40%" y="-40%" width="180%" height="180%">
-                  <feGaussianBlur stdDeviation="4" result="blur"/>
-                  <feMerge>
-                    <feMergeNode in="blur"/>
-                    <feMergeNode in="SourceGraphic"/>
-                  </feMerge>
-                </filter>
-              </defs>
-              <!-- Main trunk -->
-              <line x1="78" y1="36" x2="78" y2="214" class="hg-trunk"/>
-              <!-- Parallel worktree branches -->
-              <path d="M 78 68 C 145 68, 155 86, 224 86 L 224 166 C 155 166, 145 186, 78 186" class="hg-branch"/>
-              <path d="M 78 68 C 145 68, 155 86, 224 86 L 224 166 C 155 166, 145 186, 78 186" class="hg-pulse"/>
-              <!-- Secondary parallel branch -->
-              <path d="M 78 106 C 175 106, 215 112, 286 112 L 286 146 C 215 146, 175 160, 78 160" class="hg-branch-alt"/>
-              <path d="M 78 106 C 175 106, 215 112, 286 112 L 286 146 C 215 146, 175 160, 78 160" class="hg-pulse-alt"/>
+            <div class="stage-top">
+              <div class="stage-id">
+                <img src="assets/icon.png" alt="" width="24" height="24" class="stage-logo">
+                <span>.project-brain</span>
+              </div>
+              <span class="stage-live"><span class="live-dot" aria-hidden="true"></span>STATE: RESUME</span>
+            </div>
 
-              <!-- Nodes -->
-              <circle cx="78" cy="36" r="11" class="hg-node hg-node-done"/>
-              <circle cx="78" cy="86" r="11" class="hg-node hg-node-done"/>
-              <circle cx="78" cy="146" r="11" class="hg-node hg-node-done"/>
-              <circle cx="78" cy="210" r="13" class="hg-node hg-node-amber" filter="url(#nodeGlow)"/>
+            <div class="stage-schematic">
+              <svg class="hairline-graph" viewBox="0 0 340 96" aria-label="Minimal Git worktree branch schematic">
+                <defs>
+                  <linearGradient id="mintHair" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="currentColor" stop-opacity="0.18"/>
+                    <stop offset="50%" stop-color="currentColor" stop-opacity="0.95"/>
+                    <stop offset="100%" stop-color="currentColor" stop-opacity="0.18"/>
+                  </linearGradient>
+                </defs>
+                <!-- Subtle horizontal Git trunk -->
+                <line x1="20" y1="54" x2="320" y2="54" class="hl-trunk"/>
+                <!-- Delicate upper parallel worktree arc -->
+                <path d="M 78 54 C 108 54, 118 22, 152 22 L 216 22 C 246 22, 256 54, 282 54" class="hl-branch"/>
+                <path d="M 78 54 C 108 54, 118 22, 152 22 L 216 22 C 246 22, 256 54, 282 54" class="hl-sheen"/>
+                <!-- Delicate lower parallel worktree arc -->
+                <path d="M 102 54 C 128 54, 136 80, 166 80 L 210 80 C 236 80, 244 54, 268 54" class="hl-branch-alt"/>
+                <path d="M 102 54 C 128 54, 136 80, 166 80 L 210 80 C 236 80, 244 54, 268 54" class="hl-sheen-alt"/>
 
-              <circle cx="224" cy="86" r="10" class="hg-node hg-node-active"/>
-              <circle cx="224" cy="166" r="10" class="hg-node hg-node-active"/>
-              <circle cx="286" cy="129" r="9" class="hg-node hg-node-cap"/>
+                <!-- Micro precision nodes -->
+                <circle cx="38" cy="54" r="3.5" class="hl-dot"/>
+                <circle cx="78" cy="54" r="3.5" class="hl-dot"/>
+                <circle cx="184" cy="22" r="4" class="hl-dot-mint"/>
+                <circle cx="188" cy="80" r="3.5" class="hl-dot-blue"/>
+                <circle cx="282" cy="54" r="4.5" class="hl-dot-amber"/>
+                <circle cx="282" cy="54" r="9.5" class="hl-ring-amber"/>
+              </svg>
 
-              <!-- Crisp monospace labels -->
-              <text x="100" y="40" class="hg-label">HEAD · verified</text>
-              <text x="100" y="214" class="hg-label hg-label-amber">PB-013 · checkpoint</text>
-              <text x="242" y="90" class="hg-label-sm">wt/PB-013</text>
-              <text x="242" y="170" class="hg-label-sm">PASS CACHED</text>
-              <text x="299" y="133" class="hg-label-sm">wt/PB-014</text>
-            </svg>
+              <ul class="stage-rows">
+                <li>
+                  <span class="sr-left"><span class="sr-pip sr-pip-mint" aria-hidden="true"></span><code>wt/PB-013</code></span>
+                  <span class="sr-tag sr-tag-mint">PASS CACHED</span>
+                </li>
+                <li>
+                  <span class="sr-left"><span class="sr-pip sr-pip-blue" aria-hidden="true"></span><code>wt/PB-014</code></span>
+                  <span class="sr-tag">parallel · isolated</span>
+                </li>
+                <li>
+                  <span class="sr-left"><span class="sr-pip sr-pip-amber" aria-hidden="true"></span><code>main @ 4f1c2aa</code></span>
+                  <span class="sr-tag sr-tag-amber">ff-only verified</span>
+                </li>
+              </ul>
+            </div>
 
             <div class="stage-board-mini">
               <div class="mini-bar-head">
@@ -218,15 +232,22 @@
 
           <div class="topo-canvas" id="topoCanvas" data-scenario="parallel">
             <svg class="topo-lines" viewBox="0 0 1000 330" preserveAspectRatio="none" aria-hidden="true">
-              <!-- Left to Core -->
+              <!-- Subtle continuous structural hairlines -->
               <path class="topo-path" data-edge="git-state" d="M 225 60 C 315 60, 325 165, 395 165"/>
               <path class="topo-path" data-edge="director" d="M 225 165 C 310 165, 330 165, 395 165"/>
               <path class="topo-path" data-edge="cap-pool" d="M 225 270 C 315 270, 325 165, 395 165"/>
-              <!-- Core to Right -->
               <path class="topo-path out" data-edge="wt-1" d="M 605 165 C 675 165, 685 52, 775 52"/>
               <path class="topo-path out" data-edge="wt-2" d="M 605 165 C 675 165, 685 128, 775 128"/>
               <path class="topo-path out" data-edge="wt-3" d="M 605 165 C 675 165, 685 204, 775 204"/>
               <path class="topo-path out" data-edge="commit" d="M 605 165 C 675 165, 685 280, 775 280"/>
+              <!-- Whisper-thin gliding light sheens -->
+              <path class="topo-sheen" data-sheen="git-state" d="M 225 60 C 315 60, 325 165, 395 165"/>
+              <path class="topo-sheen" data-sheen="director" d="M 225 165 C 310 165, 330 165, 395 165"/>
+              <path class="topo-sheen" data-sheen="cap-pool" d="M 225 270 C 315 270, 325 165, 395 165"/>
+              <path class="topo-sheen" data-sheen="wt-1" d="M 605 165 C 675 165, 685 52, 775 52"/>
+              <path class="topo-sheen" data-sheen="wt-2" d="M 605 165 C 675 165, 685 128, 775 128"/>
+              <path class="topo-sheen" data-sheen="wt-3" d="M 605 165 C 675 165, 685 204, 775 204"/>
+              <path class="topo-sheen" data-sheen="commit" d="M 605 165 C 675 165, 685 280, 775 280"/>
             </svg>
 
             <div class="topo-col left">
@@ -368,20 +389,25 @@
               <span class="pill pill-power">max_parallel=4</span>
             </div>
             <p class="bento-desc" data-i18n="bento.c3Desc"><code>PB runs</code> executes concurrent workers in isolated worktrees for conflict-free writing and single-writer ff-only integration.</p>
-            <svg class="mini-wt-svg" viewBox="0 0 320 120" aria-label="Parallel Git worktree branches merging back to main">
-              <line x1="22" y1="60" x2="298" y2="60" class="mwt-main"/>
-              <path d="M 60 60 C 90 60, 96 22, 128 22 L 194 22 C 224 22, 232 60, 260 60" class="mwt-branch"/>
-              <path d="M 60 60 C 90 60, 96 22, 128 22 L 194 22 C 224 22, 232 60, 260 60" class="mwt-pulse"/>
-              <path d="M 78 60 C 106 60, 112 98, 140 98 L 186 98 C 214 98, 224 60, 250 60" class="mwt-branch-alt"/>
-              <path d="M 78 60 C 106 60, 112 98, 140 98 L 186 98 C 214 98, 224 60, 250 60" class="mwt-pulse-alt"/>
-              <circle cx="42" cy="60" r="6" class="mwt-dot"/>
-              <circle cx="160" cy="22" r="6" class="mwt-dot-accent"/>
-              <circle cx="163" cy="98" r="6" class="mwt-dot-accent"/>
-              <circle cx="278" cy="60" r="7" class="mwt-dot-amber"/>
-              <text x="122" y="14" class="mwt-txt">wt/PB-013</text>
-              <text x="124" y="114" class="mwt-txt">wt/PB-014</text>
-              <text x="242" y="47" class="mwt-txt-amber">ff-only</text>
-            </svg>
+            <div class="mini-wt-box">
+              <svg class="mini-wt-svg" viewBox="0 0 320 88" aria-label="Parallel Git worktree branches merging back to main">
+                <line x1="18" y1="44" x2="302" y2="44" class="mwt-main"/>
+                <path d="M 56 44 C 86 44, 94 18, 126 18 L 194 18 C 226 18, 234 44, 264 44" class="mwt-branch"/>
+                <path d="M 56 44 C 86 44, 94 18, 126 18 L 194 18 C 226 18, 234 44, 264 44" class="mwt-pulse"/>
+                <path d="M 74 44 C 102 44, 110 70, 140 70 L 186 70 C 216 70, 226 44, 252 44" class="mwt-branch-alt"/>
+                <path d="M 74 44 C 102 44, 110 70, 140 70 L 186 70 C 216 70, 226 44, 252 44" class="mwt-pulse-alt"/>
+                <circle cx="38" cy="44" r="3.2" class="mwt-dot"/>
+                <circle cx="160" cy="18" r="3.6" class="mwt-dot-accent"/>
+                <circle cx="163" cy="70" r="3.4" class="mwt-dot-blue"/>
+                <circle cx="280" cy="44" r="4" class="mwt-dot-amber"/>
+                <circle cx="280" cy="44" r="8.5" class="hl-ring-amber"/>
+              </svg>
+              <div class="mini-wt-legend">
+                <span><i class="sr-pip sr-pip-mint"></i>wt/PB-013</span>
+                <span><i class="sr-pip sr-pip-blue"></i>wt/PB-014</span>
+                <span class="sr-tag-amber"><i class="sr-pip sr-pip-amber"></i>ff-only</span>
+              </div>
+            </div>
           </article>
 
           <!-- Bento 4 (4): Crash-Safe SQLite WAL + QRP / BRP -->
