@@ -4,15 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
-  <title>Project Brain — Git-native project memory &amp; verified handoffs for coding agents</title>
-  <meta name="description" content="Open-source agent skill: any coding agent — Claude Code, Codex, Antigravity, OpenCode, or Gemini — resumes your repository with zero chat history. Plans, verified architecture, executable tasks, and digest-bound evidence live in Git. Python 3.8+ stdlib only, MIT.">
-  <meta property="og:title" content="Project Brain — Git-native memory &amp; verified handoffs for coding agents">
-  <meta property="og:description" content="One Git memory, executable task specs, source-bound proof reuse, zero-token Progress Board, and optional CLI Agent Pool orchestration.">
+  <title>Project Brain — Git-native, proof-mandatory memory &amp; orchestration for coding agents</title>
+  <meta name="description" content="Git-native, proof-mandatory, crash-resilient project memory and planning protocol for coding agents. Any model — strong or small — resumes from Git with zero chat history. Parallel isolated worktrees, SQLite WAL runs, zero-token Progress Board, Python 3.8+ stdlib only, MIT.">
+  <meta property="og:title" content="Project Brain — Git-native, proof-mandatory memory for coding agents">
+  <meta property="og:description" content="Store your Goal, verified architecture, executable specs, isolated parallel worktree runs, and hash-bound evidence inside Git. Python 3.8+ stdlib only, MIT.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://xperspective.github.io/project-brain/">
   <meta property="og:image" content="https://xperspective.github.io/project-brain/assets/logo.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#0a0f1a">
+  <meta name="theme-color" content="#080d17">
   <link rel="icon" href="assets/icon.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,6 +23,7 @@
   <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
 
   <header class="site-header" id="siteHeader">
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
     <div class="wrap header-inner">
       <a class="brand" href="./" aria-label="Project Brain Home">
         <img src="assets/icon.png" alt="" width="30" height="30" class="brand-icon">
@@ -31,9 +32,9 @@
       </a>
 
       <nav class="site-nav" aria-label="Primary">
-        <a href="#studio" data-i18n="nav.studio">Live Preview</a>
+        <a href="#topology" data-i18n="nav.flow">Live Flow</a>
+        <a href="#studio" data-i18n="nav.studio">Studio</a>
         <a href="#capabilities" data-i18n="nav.caps">10 Capabilities</a>
-        <a href="#architecture" data-i18n="nav.arch">Architecture</a>
         <a href="#modes" data-i18n="nav.modes">Core vs Power</a>
         <a href="#pool" data-i18n="nav.pool">CLI Agent Pool</a>
         <a href="#install" data-i18n="nav.install">Install</a>
@@ -61,26 +62,30 @@
   </header>
 
   <main id="main">
-    <!-- Hero -->
+    <!-- Hero with Ambient Backdrop & Animated Git-Graph Telemetry Card -->
     <section class="hero">
+      <div class="hero-backdrop" aria-hidden="true">
+        <div class="hero-glow"></div>
+      </div>
+
       <div class="wrap hero-grid">
         <div class="hero-copy">
-          <h1 data-i18n-html="hero.title">One Git memory. Every coding agent. <span class="accent">Verified handoffs.</span></h1>
+          <h1 data-i18n-html="hero.title">Chat history fades. <span class="accent">Git memory executes.</span></h1>
           <p class="lead" data-i18n-html="hero.lead">
-            <strong>Project Brain is a Git-native, proof-mandatory, crash-resilient project memory and planning protocol for coding agents</strong> —
-            any agent (strong or small) picks up your project right where the last one stopped, with zero chat history.
-            Plans, verified architecture, isolated parallel worktree runs, and digest-bound evidence live in Git.
+            <strong>Project Brain is the Git-native, proof-mandatory, crash-resilient memory and planning protocol for coding agents.</strong>
+            Your Goal, verified architecture, executable task specs, parallel isolated Git worktrees, and hash-bound test proof live inside the repository —
+            so any coding agent, strong or small, resumes cold with zero chat history.
           </p>
 
           <div class="hero-actions">
             <a class="btn btn-primary btn-lg" href="#install">
-              <span data-i18n="hero.ctaInstall">Install the skill</span>
+              <span data-i18n="hero.ctaInstall">Quick Install</span>
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M5 12h14M13 5l7 7-7 7"/>
               </svg>
             </a>
-            <a class="btn btn-outline btn-lg" href="#architecture" data-i18n="hero.ctaArch">See how it works</a>
-            <a class="btn btn-ghost btn-lg" href="https://github.com/XPersPective/project-brain/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="hero.ctaRelease">Latest release</a>
+            <a class="btn btn-outline btn-lg" href="#topology" data-i18n="hero.ctaFlow">Simulate live flow</a>
+            <a class="btn btn-ghost btn-lg" href="https://github.com/XPersPective/project-brain/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="hero.ctaRelease">v4.0.6 Release</a>
           </div>
 
           <div class="quick-install" aria-label="Quick install command">
@@ -100,55 +105,364 @@
           <ul class="fact-strip" aria-label="Key technical specifications">
             <li>
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-              <span data-i18n="hero.f1">Python 3.8+ stdlib only</span>
-            </li>
-            <li>
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              <span data-i18n="hero.f2">Zero server, zero telemetry</span>
+              <span data-i18n="hero.f1">Git + Python 3.8+ stdlib only</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" y1="9" x2="6" y2="21"/></svg>
-              <span data-i18n="hero.f3">20 acyclic modules · MIT</span>
+              <span data-i18n="hero.f2">Isolated parallel worktrees</span>
             </li>
             <li>
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              <span data-i18n="hero.f4">Human Git identity only</span>
+              <span data-i18n="hero.f3">Hash-bound proof &amp; review</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span data-i18n="hero.f4">Zero telemetry · Human Git commits</span>
             </li>
           </ul>
         </div>
 
+        <!-- Animated Live Git-Graph & Telemetry Visual -->
         <div class="hero-visual">
-          <div class="brand-emblem-card">
-            <img src="assets/logo.png" alt="Project Brain Git-graph emblem" width="220" height="220" fetchpriority="high" class="hero-logo">
+          <div class="emblem-stage">
+            <svg class="hero-graph-svg" viewBox="0 0 360 250" aria-label="Animated Project Brain parallel Git worktree flow">
+              <defs>
+                <filter id="nodeGlow" x="-40%" y="-40%" width="180%" height="180%">
+                  <feGaussianBlur stdDeviation="4" result="blur"/>
+                  <feMerge>
+                    <feMergeNode in="blur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+              </defs>
+              <!-- Main trunk -->
+              <line x1="78" y1="36" x2="78" y2="214" class="hg-trunk"/>
+              <!-- Parallel worktree branches -->
+              <path d="M 78 68 C 145 68, 155 86, 224 86 L 224 166 C 155 166, 145 186, 78 186" class="hg-branch"/>
+              <path d="M 78 68 C 145 68, 155 86, 224 86 L 224 166 C 155 166, 145 186, 78 186" class="hg-pulse"/>
+              <!-- Secondary parallel branch -->
+              <path d="M 78 106 C 175 106, 215 112, 286 112 L 286 146 C 215 146, 175 160, 78 160" class="hg-branch-alt"/>
+              <path d="M 78 106 C 175 106, 215 112, 286 112 L 286 146 C 215 146, 175 160, 78 160" class="hg-pulse-alt"/>
+
+              <!-- Nodes -->
+              <circle cx="78" cy="36" r="11" class="hg-node hg-node-done"/>
+              <circle cx="78" cy="86" r="11" class="hg-node hg-node-done"/>
+              <circle cx="78" cy="146" r="11" class="hg-node hg-node-done"/>
+              <circle cx="78" cy="210" r="13" class="hg-node hg-node-amber" filter="url(#nodeGlow)"/>
+
+              <circle cx="224" cy="86" r="10" class="hg-node hg-node-active"/>
+              <circle cx="224" cy="166" r="10" class="hg-node hg-node-active"/>
+              <circle cx="286" cy="129" r="9" class="hg-node hg-node-cap"/>
+
+              <!-- Crisp monospace labels -->
+              <text x="100" y="40" class="hg-label">HEAD · verified</text>
+              <text x="100" y="214" class="hg-label hg-label-amber">PB-013 · checkpoint</text>
+              <text x="242" y="90" class="hg-label-sm">wt/PB-013</text>
+              <text x="242" y="170" class="hg-label-sm">PASS CACHED</text>
+              <text x="299" y="133" class="hg-label-sm">wt/PB-014</text>
+            </svg>
+
+            <div class="stage-board-mini">
+              <div class="mini-bar-head">
+                <span>PROGRESS_BOARD</span>
+                <span class="tabular mini-pct">80% · 12/15</span>
+              </div>
+              <div class="mini-bar-track" aria-hidden="true">
+                <div class="mini-bar-fill"></div>
+              </div>
+            </div>
+
             <dl class="emblem-stats">
               <div>
                 <dt data-i18n="hero.stat1Label">Cold-takeover context</dt>
                 <dd class="tabular">-54.7%</dd>
               </div>
               <div>
-                <dt data-i18n="hero.stat2Label">Runtime dependencies</dt>
+                <dt data-i18n="hero.stat2Label">Runtime deps</dt>
                 <dd class="tabular">0</dd>
               </div>
               <div>
-                <dt data-i18n="hero.stat3Label">SKILL.md footprint</dt>
+                <dt data-i18n="hero.stat3Label">SKILL.md size</dt>
                 <dd class="tabular">4.1 KiB</dd>
               </div>
             </dl>
-            <p class="emblem-caption" data-i18n="hero.statNote">Cold-takeover delta from 2-session OpenCode A/B benchmark (see benchmark below).</p>
+            <p class="emblem-caption" data-i18n="hero.statNote">Cold-takeover delta measured in 2-session OpenCode A/B benchmark (details below).</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Interactive Studio Preview -->
-    <section id="studio" class="section studio-section">
+    <!-- Compatible Agents Strip -->
+    <section class="ecosystem-section" aria-label="Compatible coding agents and platforms">
       <div class="wrap">
-        <div class="section-head">
-          <h2 data-i18n="studio.title">Inspect what happens inside a repository</h2>
-          <p class="section-sub" data-i18n="studio.sub">Switch views below to see the exact deterministic CLI output, `.project-brain/` files, Protocol-1 proof loop, and optional multi-CLI scaling.</p>
+        <div class="ecosystem-label" data-i18n="marquee.label">Works seamlessly across every coding agent, model tier, and optional local CLI pool</div>
+        <div class="ecosystem-strip" id="ecosystemStrip"></div>
+      </div>
+    </section>
+
+    <!-- Interactive Animated Live Execution Topology -->
+    <section id="topology" class="section">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <h2 data-i18n="topo.title">Watch how Project Brain orchestrates work live</h2>
+          <p class="section-sub" data-i18n="topo.sub">Switch between four real-world scenarios — parallel isolated worktrees, zero-history cold takeover, proof-mandatory blocking, and Baton Relay quota handoff — to see the exact deterministic flow.</p>
         </div>
 
-        <div class="studio-frame">
+        <div class="topo-shell reveal">
+          <div class="topo-controls" role="tablist" aria-label="Orchestration scenarios" id="topoModeBtns">
+            <button type="button" class="topo-btn active" role="tab" aria-selected="true" data-topo="parallel" data-i18n="topo.mParallel">Parallel Worktrees (×4)</button>
+            <button type="button" class="topo-btn" role="tab" aria-selected="false" data-topo="takeover" data-i18n="topo.mTakeover">Cold Takeover (PASS CACHED)</button>
+            <button type="button" class="topo-btn" role="tab" aria-selected="false" data-topo="proof" data-i18n="topo.mProof">Unverified Edit Blocked</button>
+            <button type="button" class="topo-btn" role="tab" aria-selected="false" data-topo="relay" data-i18n="topo.mRelay">Quota → Baton Relay (BRP)</button>
+          </div>
+
+          <div class="topo-canvas" id="topoCanvas" data-scenario="parallel">
+            <svg class="topo-lines" viewBox="0 0 1000 330" preserveAspectRatio="none" aria-hidden="true">
+              <!-- Left to Core -->
+              <path class="topo-path" data-edge="git-state" d="M 225 60 C 315 60, 325 165, 395 165"/>
+              <path class="topo-path" data-edge="director" d="M 225 165 C 310 165, 330 165, 395 165"/>
+              <path class="topo-path" data-edge="cap-pool" d="M 225 270 C 315 270, 325 165, 395 165"/>
+              <!-- Core to Right -->
+              <path class="topo-path out" data-edge="wt-1" d="M 605 165 C 675 165, 685 52, 775 52"/>
+              <path class="topo-path out" data-edge="wt-2" d="M 605 165 C 675 165, 685 128, 775 128"/>
+              <path class="topo-path out" data-edge="wt-3" d="M 605 165 C 675 165, 685 204, 775 204"/>
+              <path class="topo-path out" data-edge="commit" d="M 605 165 C 675 165, 685 280, 775 280"/>
+            </svg>
+
+            <div class="topo-col left">
+              <div class="topo-node" data-node="git-state">
+                <span class="node-dot ok"></span>
+                <div>
+                  <strong>.project-brain/</strong>
+                  <small id="tnGitSub">current · target · PB-*.md</small>
+                </div>
+              </div>
+              <div class="topo-node" data-node="director">
+                <span class="node-dot ok"></span>
+                <div>
+                  <strong id="tnDirTitle">Director Agent</strong>
+                  <small id="tnDirSub">profile: director · boot</small>
+                </div>
+              </div>
+              <div class="topo-node" data-node="cap-pool">
+                <span class="node-dot cap"></span>
+                <div>
+                  <strong>CLI Agent Pool</strong>
+                  <small id="tnCapSub">5h/7d quotas · pb-director/1</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="topo-core" id="topoCore">
+              <div class="core-ring" aria-hidden="true"></div>
+              <div class="core-badge">brain.py · schema 4</div>
+              <strong>Project Brain Core</strong>
+              <ul class="core-gates">
+                <li id="gateLedger">SQLite WAL</li>
+                <li id="gateDigest">Protocol-1 Digest</li>
+                <li id="gateReview">Review Gate</li>
+              </ul>
+            </div>
+
+            <div class="topo-col right">
+              <div class="topo-node" data-node="wt-1">
+                <span class="node-dot ok"></span>
+                <div>
+                  <strong id="tnWt1Title">worktree/PB-013</strong>
+                  <small id="tnWt1Sub">Claude L · isolated write</small>
+                </div>
+              </div>
+              <div class="topo-node" data-node="wt-2">
+                <span class="node-dot ok"></span>
+                <div>
+                  <strong id="tnWt2Title">worktree/PB-014</strong>
+                  <small id="tnWt2Sub">Codex M · isolated write</small>
+                </div>
+              </div>
+              <div class="topo-node" data-node="wt-3">
+                <span class="node-dot cap"></span>
+                <div>
+                  <strong id="tnWt3Title">Independent Review</strong>
+                  <small id="tnWt3Sub">PASS / BLOCKED verdict</small>
+                </div>
+              </div>
+              <div class="topo-node" data-node="commit">
+                <span class="node-dot amber"></span>
+                <div>
+                  <strong id="tnCommitTitle">Human Git Commit</strong>
+                  <small id="tnCommitSub">ff-only merge · trailers</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="topo-output">
+            <div class="topo-output-head">
+              <span class="topo-status-pill" id="topoStatusPill">WORK: PARALLEL · 4 SLOTS</span>
+              <span class="topo-output-summary" id="topoOutputSummary"></span>
+            </div>
+            <pre class="terminal-pre topo-pre" tabindex="0"><code id="topoOutputCode"></code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Visual Bento Grid: 10 Signature Capabilities -->
+    <section id="capabilities" class="section surface-band">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <h2 data-i18n="caps.title">10 capabilities engineered to beat chat-history fragility</h2>
+          <p class="section-sub" data-i18n="caps.sub">From Git-native memory and weaker-model executability to isolated parallel worktrees, crash-safe SQLite WAL ledgers, and quota-aware CLI pooling.</p>
+        </div>
+
+        <div class="bento-grid">
+          <!-- Bento 1 (Wide 7): Chat History vs Git-Native Repo State -->
+          <article class="bento-card span-7 reveal">
+            <div class="bento-head">
+              <h3 data-i18n="bento.c1Title">1. Repo state in Git — not trapped in chat history</h3>
+              <span class="pill pill-core" data-i18n="bento.c1Pill">Zero chat history</span>
+            </div>
+            <p class="bento-desc" data-i18n="bento.c1Desc">Goals, verified architecture, tasks, constraints, and ADRs live in .project-brain/. Git commit trailers mark checkpoints and bodies carry proof.</p>
+            <div class="vs-split">
+              <div class="vs-col vs-before">
+                <div class="vs-label" data-i18n="bento.before">Chat-history agents</div>
+                <ul>
+                  <li data-i18n="bento.b1">Memory dies when the thread fills up or crashes</li>
+                  <li data-i18n="bento.b2">Trusts “tests look good” without checking source diffs</li>
+                  <li data-i18n="bento.b3">Breaks when you drop to a smaller or cheaper model</li>
+                  <li data-i18n="bento.b4">Parallel edits collide in one checkout</li>
+                </ul>
+              </div>
+              <div class="vs-col vs-after">
+                <div class="vs-label" data-i18n="bento.after">Project Brain 4.0.6</div>
+                <ul>
+                  <li data-i18n="bento.a1">Portable, diffable Git truth (.project-brain/ + commits)</li>
+                  <li data-i18n="bento.a2">Mandatory hash-bound check, evidence, review &amp; accept</li>
+                  <li data-i18n="bento.a3">Executable specs written so even weaker models finish</li>
+                  <li data-i18n="bento.a4">Crash-safe SQLite WAL ledger + isolated Git worktrees</li>
+                </ul>
+              </div>
+            </div>
+          </article>
+
+          <!-- Bento 2 (5): Interactive Proof-Mandatory Gate Tester -->
+          <article class="bento-card span-5 reveal">
+            <div class="bento-head">
+              <h3 data-i18n="bento.c2Title">3. Proof-mandatory gate (trust nothing unverified)</h3>
+              <span class="pill pill-power">Protocol-1</span>
+            </div>
+            <p class="bento-desc" data-i18n="bento.c2Desc">Test how digest binding handles intact proof vs. unverified edits in real time:</p>
+            <div class="proof-tester">
+              <div class="proof-btns" role="group" aria-label="Test proof state" id="proofTesterBtns">
+                <button type="button" class="proof-btn active" data-proof="intact" data-i18n="bento.pIntact">Intact files (PASS CACHED)</button>
+                <button type="button" class="proof-btn" data-proof="tampered" data-i18n="bento.pTampered">Unverified edit (DIRTY)</button>
+              </div>
+              <div class="proof-screen" id="proofScreen"></div>
+            </div>
+          </article>
+
+          <!-- Bento 3 (4): Parallel Isolated Git Worktrees -->
+          <article class="bento-card span-4 reveal">
+            <div class="bento-head">
+              <h3 data-i18n="bento.c3Title">5. Parallel isolated Git worktrees</h3>
+              <span class="pill pill-power">max_parallel=4</span>
+            </div>
+            <p class="bento-desc" data-i18n="bento.c3Desc"><code>PB runs</code> executes concurrent workers in isolated worktrees for conflict-free writing and single-writer ff-only integration.</p>
+            <svg class="mini-wt-svg" viewBox="0 0 320 120" aria-label="Parallel Git worktree branches merging back to main">
+              <line x1="22" y1="60" x2="298" y2="60" class="mwt-main"/>
+              <path d="M 60 60 C 90 60, 96 22, 128 22 L 194 22 C 224 22, 232 60, 260 60" class="mwt-branch"/>
+              <path d="M 60 60 C 90 60, 96 22, 128 22 L 194 22 C 224 22, 232 60, 260 60" class="mwt-pulse"/>
+              <path d="M 78 60 C 106 60, 112 98, 140 98 L 186 98 C 214 98, 224 60, 250 60" class="mwt-branch-alt"/>
+              <path d="M 78 60 C 106 60, 112 98, 140 98 L 186 98 C 214 98, 224 60, 250 60" class="mwt-pulse-alt"/>
+              <circle cx="42" cy="60" r="6" class="mwt-dot"/>
+              <circle cx="160" cy="22" r="6" class="mwt-dot-accent"/>
+              <circle cx="163" cy="98" r="6" class="mwt-dot-accent"/>
+              <circle cx="278" cy="60" r="7" class="mwt-dot-amber"/>
+              <text x="122" y="14" class="mwt-txt">wt/PB-013</text>
+              <text x="124" y="114" class="mwt-txt">wt/PB-014</text>
+              <text x="242" y="47" class="mwt-txt-amber">ff-only</text>
+            </svg>
+          </article>
+
+          <!-- Bento 4 (4): Crash-Safe SQLite WAL + QRP / BRP -->
+          <article class="bento-card span-4 reveal">
+            <div class="bento-head">
+              <h3 data-i18n="bento.c4Title">4. Crash-safe SQLite WAL ledger</h3>
+              <span class="pill pill-amber">QRP · BRP</span>
+            </div>
+            <p class="bento-desc" data-i18n="bento.c4Desc">Reservations survive crashes and read back uncertain jobs before retrying. QRP &amp; Baton Relay resume cleanly across quota windows.</p>
+            <div class="wal-track">
+              <div class="wal-step"><code>SQLite WAL</code><span data-i18n="bento.w1">Atomic reserve</span></div>
+              <span class="wal-arrow" aria-hidden="true">→</span>
+              <div class="wal-step wal-step-warn"><code>Crash / Quota</code><span data-i18n="bento.w2">Checkpoint</span></div>
+              <span class="wal-arrow" aria-hidden="true">→</span>
+              <div class="wal-step wal-step-ok"><code>STATE: RESUME</code><span data-i18n="bento.w3">Readback &amp; go</span></div>
+            </div>
+          </article>
+
+          <!-- Bento 5 (4): One-Command Boot & Zero-Token Progress Board -->
+          <article class="bento-card span-4 reveal">
+            <div class="bento-head">
+              <h3 data-i18n="bento.c5Title">9. One-command boot &amp; Progress Board</h3>
+              <span class="pill pill-core">&lt;25 tok watch</span>
+            </div>
+            <p class="bento-desc" data-i18n="bento.c5Desc"><code>brain.py boot</code> emits state, focus, <code>PROGRESS_BOARD</code>, and next action in one shot — plus <code>brief</code> (≤4 KiB) and <code>watch</code>.</p>
+            <div class="light-modes">
+              <div class="lm-row"><code>PB boot</code><span data-i18n="bento.lm1">Full state + PROGRESS_BOARD</span></div>
+              <div class="lm-row"><code>PB brief</code><span data-i18n="bento.lm2">Read-only ≤4 KiB JSON</span></div>
+              <div class="lm-row"><code>PB watch</code><span data-i18n="bento.lm3">1-line &lt;25 est. tokens</span></div>
+            </div>
+          </article>
+
+          <!-- Bento 6 (6): Director Profile + Quota/Account-Aware Routing (CAP) -->
+          <article class="bento-card span-6 reveal">
+            <div class="bento-head">
+              <h3 data-i18n="bento.c6Title">6 &amp; 7. Director profile (pb-director/1) + CAP quota routing</h3>
+              <span class="pill pill-power">5h / 7d quotas</span>
+            </div>
+            <p class="bento-desc" data-i18n="bento.c6Desc">Runs <code>profile:"director"</code>, <code>delegate --cli --model --effort</code> across <code>mixed</code> / <code>cap-*</code>. CLI Agent Pool tracks isolated per-email accounts and 5h/weekly quotas — automatically routing around low-quota accounts.</p>
+            <div class="quota-meters">
+              <div class="qm-row">
+                <div class="qm-meta"><code>codex-acc1</code><span class="qm-tag qm-skip" data-i18n="bento.qSkip">7% · skipped (&lt;10% floor)</span></div>
+                <div class="qm-bar"><span style="width: 7%" class="qm-fill-warn"></span></div>
+              </div>
+              <div class="qm-row">
+                <div class="qm-meta"><code>claude-acc2</code><span class="qm-tag qm-ok" data-i18n="bento.qRoute">78% · routed (M/H tasks)</span></div>
+                <div class="qm-bar"><span style="width: 78%" class="qm-fill-ok"></span></div>
+              </div>
+              <div class="qm-row">
+                <div class="qm-meta"><code>opencode-free</code><span class="qm-tag qm-ok" data-i18n="bento.qFree">free · routed (L tasks)</span></div>
+                <div class="qm-bar"><span style="width: 96%" class="qm-fill-accent"></span></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Bento 7 (6): "Plan Is the Product" + Zero Deps + Legacy Migration -->
+          <article class="bento-card span-6 reveal">
+            <div class="bento-head">
+              <h3 data-i18n="bento.c7Title">2, 8 &amp; 10. Smaller-model plans, zero deps &amp; safe migration</h3>
+              <span class="pill pill-amber">Git + Python 3.8+</span>
+            </div>
+            <p class="bento-desc" data-i18n="bento.c7Desc">Executable specs let weaker models finish work planned by flagship models. Requires zero pip packages; <code>brain.py init</code> auto-wires <code>AGENTS.md</code>, while <code>legacy</code> / <code>migrate</code> safely adopt <code>.taskmaster</code>, <code>.planning</code>, and older Brain repos with SHA-256 archives.</p>
+            <div class="pill-matrix">
+              <div class="pm-item"><strong data-i18n="bento.pm1T">Executable specs</strong><span data-i18n="bento.pm1D">Exact paths · steps · verify cmds</span></div>
+              <div class="pm-item"><strong data-i18n="bento.pm2T">Zero dependencies</strong><span data-i18n="bento.pm2D">Stdlib Python · every agent</span></div>
+              <div class="pm-item"><strong data-i18n="bento.pm3T">Safe migration</strong><span data-i18n="bento.pm3D">.taskmaster · .planning · backups</span></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Studio Preview -->
+    <section id="studio" class="section">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <h2 data-i18n="studio.title">Inspect the exact files and CLI output</h2>
+          <p class="section-sub" data-i18n="studio.sub">Explore live deterministic <code>brain.py boot</code> output, the <code>.project-brain/</code> directory, every step of Protocol-1, and the 4-layer acyclic architecture.</p>
+        </div>
+
+        <div class="studio-frame reveal">
           <div class="studio-chrome">
             <div class="chrome-meta">
               <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -159,7 +473,7 @@
               <button type="button" class="studio-tab active" role="tab" aria-selected="true" aria-controls="panel-boot" id="tab-boot" data-view="boot" data-i18n="studio.tabBoot">Boot &amp; Board</button>
               <button type="button" class="studio-tab" role="tab" aria-selected="false" aria-controls="panel-files" id="tab-files" data-view="files" data-i18n="studio.tabFiles">.project-brain/ Files</button>
               <button type="button" class="studio-tab" role="tab" aria-selected="false" aria-controls="panel-proto" id="tab-proto" data-view="proto" data-i18n="studio.tabProto">Protocol-1 Proof</button>
-              <button type="button" class="studio-tab" role="tab" aria-selected="false" aria-controls="panel-relay" id="tab-relay" data-view="relay" data-i18n="studio.tabRelay">CAP &amp; Baton Relay</button>
+              <button type="button" class="studio-tab" role="tab" aria-selected="false" aria-controls="panel-arch" id="tab-arch" data-view="arch" data-i18n="studio.tabArch">4-Layer Runtime</button>
             </div>
 
             <span class="chrome-badge" data-i18n="studio.badge">Interactive preview</span>
@@ -198,9 +512,9 @@
                   <h3 data-i18n="studio.bootWhyTitle">Why this beats chat history</h3>
                   <ul class="check-list">
                     <li data-i18n-html="studio.bootPoint1"><strong>Exact minimal slice:</strong> <code>LOAD:</code> points the agent only to the active task and exact line ranges in <code>current.md</code>.</li>
-                    <li data-i18n-html="studio.bootPoint2"><strong>Zero wasted re-runs:</strong> <code>TAKEOVER_CHECK: SKIP</code> proves prior commits are intact so the agent does not burn tokens re-testing.</li>
-                    <li data-i18n-html="studio.bootPoint3"><strong>Zero-token Progress Board:</strong> deterministic status block works in every chat &amp; CLI agent; hide anytime with <code>PB board off</code>.</li>
-                    <li data-i18n-html="studio.bootPoint4"><strong>1-line safe defaults:</strong> core starts in <code>native · parallel (auto) · QRP off · BRP off</code> without setup friction.</li>
+                    <li data-i18n-html="studio.bootPoint2"><strong>Zero wasted re-runs:</strong> <code>TAKEOVER_CHECK: SKIP</code> proves prior commits are intact so the agent never burns tokens re-testing.</li>
+                    <li data-i18n-html="studio.bootPoint3"><strong>Zero-token Progress Board:</strong> deterministic status works across every chat &amp; CLI agent; toggle with <code>PB board off</code>.</li>
+                    <li data-i18n-html="studio.bootPoint4"><strong>1-line safe defaults:</strong> core starts in <code>native · parallel (auto) · QRP off · BRP off</code> without setup ceremony.</li>
                   </ul>
                 </aside>
               </div>
@@ -287,316 +601,39 @@
               </div>
             </div>
 
-            <!-- Panel 4: CAP & Baton Relay -->
-            <div class="studio-panel" id="panel-relay" role="tabpanel" aria-labelledby="tab-relay" hidden>
-              <div class="relay-grid">
-                <div class="relay-flow">
-                  <div class="relay-lane">
-                    <span class="lane-label" data-i18n="relay.lane1">Director (Lead Agent)</span>
-                    <div class="lane-box">
-                      <strong>Project Brain 4.0.6</strong>
-                      <span data-i18n="relay.lane1Sub">Owns target, task queue, digests, acceptance &amp; human Git commits</span>
-                    </div>
+            <!-- Panel 4: 4-Layer Acyclic Runtime -->
+            <div class="studio-panel" id="panel-arch" role="tabpanel" aria-labelledby="tab-arch" hidden>
+              <div class="arch-diagram">
+                <div class="arch-layer">
+                  <div class="layer-meta">
+                    <strong data-i18n="arch.l4Name">Entry &amp; Migration Layer</strong>
+                    <span>brain.py · migrate.py · runtime_adopt.py</span>
                   </div>
-                  <div class="relay-arrow" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
-                    <span>SQLite WAL + Isolated Worktrees (PB runs)</span>
+                  <p data-i18n="arch.l4Desc">Unified CLI entry point, legacy schema ≤3 / PROJECT_BRAIN.md migration with raw backups, and foreign tracker adoption (.taskmaster, .planning).</p>
+                </div>
+                <div class="arch-layer">
+                  <div class="layer-meta">
+                    <strong data-i18n="arch.l3Name">Orchestration &amp; Recovery Layer</strong>
+                    <span>runtime_runs · runtime_orchestration · runtime_agent_pool · runtime_relay · runtime_quota_recovery · runtime_setup</span>
                   </div>
-                  <div class="relay-lane">
-                    <span class="lane-label" data-i18n="relay.lane2">Execution Layer (Core or Opt-In CAP)</span>
-                    <div class="lane-boxes-row">
-                      <div class="lane-box">
-                        <strong>Core: Solo / Native</strong>
-                        <span data-i18n="relay.coreDesc">Zero external dependencies · host subagents</span>
-                      </div>
-                      <div class="lane-box lane-box-accent">
-                        <strong>Power: CLI Agent Pool</strong>
-                        <span data-i18n="relay.capDesc">Codex, Claude, OpenCode, Qwen, Kimi, Ollama · live quotas</span>
-                      </div>
-                    </div>
+                  <p data-i18n="arch.l3Desc">Opt-in SQLite WAL run ledger, isolated Git worktrees, stdlib JSON-stdin CAP RPC client, single-line setup, QRP wake intents, and BRP director circulation.</p>
+                </div>
+                <div class="arch-layer">
+                  <div class="layer-meta">
+                    <strong data-i18n="arch.l2Name">Policy, Protocol &amp; Verification Layer</strong>
+                    <span>runtime_protocol · runtime_verify · runtime_executor_policy · runtime_context · runtime_reports</span>
                   </div>
+                  <p data-i18n="arch.l2Desc">Protocol-1 source/input/intent digests, ProcessTree verify runner, UI Triad &amp; independent review gates, minimal LOAD packets, and bounded ≤4 KiB brief.</p>
                 </div>
-
-                <div class="relay-notes">
-                  <h3 data-i18n="relay.title">Scale only when you need it</h3>
-                  <ul class="check-list">
-                    <li data-i18n-html="relay.p1"><strong>Isolated worktrees:</strong> <code>PB runs</code> gives workers separate Git worktrees and fast-forward-only single-writer merges after independent verification.</li>
-                    <li data-i18n-html="relay.p2"><strong>Quota Recovery (QRP):</strong> checkpoints before a director's quota floor and prepares a verified same-chat wake intent.</li>
-                    <li data-i18n-html="relay.p3"><strong>Baton Relay (BRP):</strong> passes one-time hashed baton tokens across multiple CAP accounts with automatic failover — never two concurrent directors.</li>
-                  </ul>
-                  <a class="text-link" href="https://xperspective.github.io/cli-agent-pool/" target="_blank" rel="noopener noreferrer" data-i18n="relay.link">Explore CLI Agent Pool website →</a>
+                <div class="arch-layer arch-layer-foundation">
+                  <div class="layer-meta">
+                    <strong data-i18n="arch.l1Name">Zero-Import Foundation Layer</strong>
+                    <span>runtime_core · runtime_scoring · runtime_security · runtime_actors</span>
+                  </div>
+                  <p data-i18n="arch.l1Desc">Crash-safe atomic writes (fsync + Windows retry), reentrant OS locks, deterministic complexity scoring (0..100), secret redaction, staged-byte leak scans, and ProcessTree containment.</p>
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 10 Signature Capabilities & Differentiator Matrix -->
-    <section id="capabilities" class="section capabilities-section">
-      <div class="wrap">
-        <div class="section-head">
-          <h2 data-i18n="caps.title">10 capabilities built for real multi-agent engineering</h2>
-          <p class="section-sub" data-i18n="caps.sub">Every piece is engineered to eliminate chat-history fragility: repo-native memory, smaller-model executability, mandatory proof, isolated parallel worktrees, and quota-aware multi-CLI delegation.</p>
-        </div>
-
-        <div class="cap-pillars">
-          <!-- Pillar 1: Memory & Proof -->
-          <div class="cap-group">
-            <div class="cap-group-head">
-              <h3 data-i18n="caps.g1Title">Git-native memory &amp; proof-mandatory protocol</h3>
-              <span class="pill pill-core" data-i18n="caps.g1Pill">Zero chat history</span>
-            </div>
-            <div class="cap-rows">
-              <article class="cap-row">
-                <div class="cap-row-top">
-                  <strong data-i18n="caps.c1Title">Git-native project memory</strong>
-                  <code>.project-brain/ + Git trailers</code>
-                </div>
-                <p data-i18n="caps.c1Desc">Architecture, goals, tasks, constraints, ADRs, and verify config live inside the repository. Git commits mark checkpoints and bodies carry evidence — any agent resumes cold without chat history.</p>
-              </article>
-              <article class="cap-row">
-                <div class="cap-row-top">
-                  <strong data-i18n="caps.c2Title">“The plan is the product” — smaller models execute</strong>
-                  <code>tasks/PB-*.md</code>
-                </div>
-                <p data-i18n="caps.c2Desc">Tasks specify exact file paths, numbered steps, checkable acceptance criteria, and verify commands so even a weaker model with zero history executes accurately when you switch models.</p>
-              </article>
-              <article class="cap-row">
-                <div class="cap-row-top">
-                  <strong data-i18n="caps.c3Title">Trust nothing unverified</strong>
-                  <code>evidence · review · accept</code>
-                </div>
-                <p data-i18n="caps.c3Desc">Every agent verifies inherited state and repairs plans only with ADR-recorded evidence. Hash-bound evidence, PASS/BLOCKED review verdicts, and accept gates reject unverified claims.</p>
-              </article>
-              <article class="cap-row">
-                <div class="cap-row-top">
-                  <strong data-i18n="caps.c9Title">One-command status &amp; ultra-light views</strong>
-                  <code>boot · brief · watch</code>
-                </div>
-                <p data-i18n="caps.c9Desc">brain.py boot prints state, target, focus, zero-token PROGRESS_BOARD, and next step in one call — paired with ≤4 KiB JSON brief and &lt;25-token 1-line watch.</p>
-              </article>
-            </div>
-          </div>
-
-          <!-- Pillar 2: Parallel Worktrees & Crash Resilience -->
-          <div class="cap-group cap-group-featured">
-            <div class="cap-group-head">
-              <h3 data-i18n="caps.g2Title">Parallel isolated worktrees &amp; crash-safe orchestration</h3>
-              <span class="pill pill-power" data-i18n="caps.g2Pill">SQLite WAL + Git Worktrees</span>
-            </div>
-            <div class="cap-rows">
-              <article class="cap-row">
-                <div class="cap-row-top">
-                  <strong data-i18n="caps.c5Title">Parallel tasks in isolated Git worktrees</strong>
-                  <code>WORK: parallel | max_parallel=4</code>
-                </div>
-                <p data-i18n="caps.c5Desc">brain.py runs plan|prepare|submit|observe|wait|verify|integrate|cancel|cleanup executes concurrent tasks inside isolated Git worktrees for conflict-free writing and single-writer ff-only merges.</p>
-              </article>
-              <article class="cap-row">
-                <div class="cap-row-top">
-                  <strong data-i18n="caps.c4Title">Crash-safe resume &amp; quota continuation</strong>
-                  <code>runs.sqlite3 · QRP · BRP</code>
-                </div>
-                <p data-i18n="caps.c4Desc">Transactional SQLite WAL run ledger survives crashes and reads back uncertain jobs before retrying. boot reports STATE: RESUME and unfinished runs, while QRP and Baton Relay checkpoint and resume across quota resets.</p>
-              </article>
-              <article class="cap-row">
-                <div class="cap-row-top">
-                  <strong data-i18n="caps.c6Title">Director profile + multi-CLI delegation</strong>
-                  <code>pb-director/1 · delegate --cli</code>
-                </div>
-                <p data-i18n="caps.c6Desc">Runs profile:"director", kind:"write", mode:"execute" with delegate &lt;task&gt; --cli --model --effort low|medium|high across mixed / cap-* modes via CLI Agent Pool capability negotiation.</p>
-              </article>
-            </div>
-          </div>
-
-          <!-- Pillar 3: Quota Routing, Zero Deps & Migration -->
-          <div class="cap-group">
-            <div class="cap-group-head">
-              <h3 data-i18n="caps.g3Title">Quota-aware pooling, zero deps &amp; safe adoption</h3>
-              <span class="pill pill-amber" data-i18n="caps.g3Pill">Any agent · Any repo</span>
-            </div>
-            <div class="cap-rows">
-              <article class="cap-row">
-                <div class="cap-row-top">
-                  <strong data-i18n="caps.c7Title">Quota &amp; multi-account aware routing (CAP)</strong>
-                  <code>5h / 7d live quotas</code>
-                </div>
-                <p data-i18n="caps.c7Desc">External CLI discovery, isolated per-email accounts, and live 5h/weekly quota tracking stay in CLI Agent Pool — when a route nears its limit, new work shifts to an available pool alternative automatically.</p>
-              </article>
-              <article class="cap-row">
-                <div class="cap-row-top">
-                  <strong data-i18n="caps.c8Title">Zero dependencies, every coding agent</strong>
-                  <code>Git + Python 3.8+ stdlib</code>
-                </div>
-                <p data-i18n="caps.c8Desc">Works with Claude Code, Codex, Antigravity, OpenCode, and any Agent Skills tool via plugin marketplace or npx skills add. brain.py init appends an auto-load pointer to AGENTS.md.</p>
-              </article>
-              <article class="cap-row">
-                <div class="cap-row-top">
-                  <strong data-i18n="caps.c10Title">Legacy &amp; foreign tracker migration</strong>
-                  <code>legacy · migrate --apply</code>
-                </div>
-                <p data-i18n="caps.c10Desc">Detects and adopts .taskmaster and .planning systems (requiring a reviewed destination or drop reason plus verified outside-project archive), and upgrades older Brain schemas with untouched raw backups.</p>
-              </article>
-            </div>
-          </div>
-        </div>
-
-        <!-- Why Project Brain vs Chat-History Alternatives -->
-        <div class="diff-panel">
-          <div class="diff-head">
-            <h3 data-i18n="diff.title">How Project Brain stands apart from chat-history memory</h3>
-            <p class="muted-sm" data-i18n="diff.sub">Six structural differences that keep multi-session software delivery predictable.</p>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col" data-i18n="diff.thDim">Dimension</th>
-                  <th scope="col" data-i18n="diff.thOld">Chat-history / ad-hoc agents</th>
-                  <th scope="col" data-i18n="diff.thPb">Project Brain 4.0.6</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td data-i18n="diff.r1Dim">Memory location</td>
-                  <td data-i18n="diff.r1Old">Locked inside one chat thread or vendor cloud</td>
-                  <td class="delta-good" data-i18n="diff.r1Pb">Git repo state — portable, diffable, auditable across every vendor</td>
-                </tr>
-                <tr>
-                  <td data-i18n="diff.r2Dim">Verification</td>
-                  <td data-i18n="diff.r2Old">Trusts “tests look good” from chat text</td>
-                  <td class="delta-good" data-i18n="diff.r2Pb">Mandatory hash-bound evidence + PASS/BLOCKED review verdict</td>
-                </tr>
-                <tr>
-                  <td data-i18n="diff.r3Dim">Model switching</td>
-                  <td data-i18n="diff.r3Old">Needs a flagship model with full session context</td>
-                  <td class="delta-good" data-i18n="diff.r3Pb">Executable specs written so even weaker models finish reliably</td>
-                </tr>
-                <tr>
-                  <td data-i18n="diff.r4Dim">Parallel &amp; crash safety</td>
-                  <td data-i18n="diff.r4Old">Single checkout conflicts; crashes lose in-flight state</td>
-                  <td class="delta-good" data-i18n="diff.r4Pb">Crash-safe SQLite WAL ledger + isolated parallel Git worktrees</td>
-                </tr>
-                <tr>
-                  <td data-i18n="diff.r5Dim">Quota &amp; accounts</td>
-                  <td data-i18n="diff.r5Old">Hard stops on 5h/weekly rate limits</td>
-                  <td class="delta-good" data-i18n="diff.r5Pb">CAP quota/account-aware routing + QRP &amp; Baton Relay circulation</td>
-                </tr>
-                <tr>
-                  <td data-i18n="diff.r6Dim">Dependencies</td>
-                  <td data-i18n="diff.r6Old">Vector databases, plugins, API keys, or cloud lock-in</td>
-                  <td class="delta-good" data-i18n="diff.r6Pb">Zero dependencies — Git + Python 3.8+ stdlib, works with any agent</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3-Session Story -->
-    <section class="section story-section" aria-labelledby="storyTitle">
-      <div class="wrap">
-        <div class="section-head">
-          <h2 id="storyTitle" data-i18n="story.title">What happens across real multi-session projects</h2>
-          <p class="section-sub" data-i18n="story.sub">No matter which model started the project or why the last chat stopped, the repository carries the complete baton.</p>
-        </div>
-
-        <ol class="session-timeline">
-          <li class="timeline-step">
-            <div class="step-head">
-              <span class="step-badge">1</span>
-              <span class="step-phase" data-i18n="story.s1Phase">Session 1 · Strong model</span>
-            </div>
-            <h3 data-i18n="story.s1Title">Genesis &amp; locked plan</h3>
-            <p data-i18n="story.s1Desc">Maps the codebase once, asks the concrete questions that shape your Goal, records constraints and ADRs, and writes an executable task roadmap in <code>.project-brain/</code>.</p>
-          </li>
-          <li class="timeline-step">
-            <div class="step-head">
-              <span class="step-badge">2</span>
-              <span class="step-phase" data-i18n="story.s2Phase">Session 2 · Limit hit or crash</span>
-            </div>
-            <h3 data-i18n="story.s2Title">Verified execution</h3>
-            <p data-i18n="story.s2Desc">Scores each task, runs shell-free checks in <code>ProcessTree</code>, requires independent review on medium/high risk, and commits verified checkpoints with your human Git identity.</p>
-          </li>
-          <li class="timeline-step">
-            <div class="step-head">
-              <span class="step-badge step-badge-amber">3</span>
-              <span class="step-phase" data-i18n="story.s3Phase">Session 3 · Any model or vendor</span>
-            </div>
-            <h3 data-i18n="story.s3Title">Zero-history cold takeover</h3>
-            <p data-i18n="story.s3Desc">Open a brand-new chat and say <em>“continue”</em> or <em>“devam et”</em>. The next agent runs <code>boot</code>, skips intact checks via <code>PASS CACHED</code>, and finishes the queue.</p>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- Architecture & What It Simplifies -->
-    <section id="architecture" class="section">
-      <div class="wrap">
-        <div class="section-head">
-          <h2 data-i18n="arch.title">Acyclic 4-layer architecture, zero dependencies</h2>
-          <p class="section-sub" data-i18n="arch.sub">All 20 runtime modules under <code>skills/project-brain/scripts/</code> are strictly acyclic, Python 3.8+ AST-verified, and use only the standard library — zero pip installs, zero background daemons required for core use.</p>
-        </div>
-
-        <div class="arch-layout">
-          <div class="arch-diagram" role="img" aria-label="Project Brain 4-layer acyclic architecture diagram">
-            <div class="arch-layer">
-              <div class="layer-meta">
-                <strong data-i18n="arch.l4Name">Entry &amp; Migration Layer</strong>
-                <span>brain.py · migrate.py · runtime_adopt.py</span>
-              </div>
-              <p data-i18n="arch.l4Desc">Unified CLI entry point, legacy schema ≤3 / PROJECT_BRAIN.md migration with raw backups, and foreign tracker adoption (.taskmaster, .planning).</p>
-            </div>
-            <div class="arch-layer">
-              <div class="layer-meta">
-                <strong data-i18n="arch.l3Name">Orchestration &amp; Recovery Layer</strong>
-                <span>runtime_runs · runtime_orchestration · runtime_agent_pool · runtime_relay · runtime_quota_recovery · runtime_setup</span>
-              </div>
-              <p data-i18n="arch.l3Desc">Opt-in SQLite WAL run ledger, isolated Git worktrees, stdlib JSON-stdin CAP RPC client, single-line setup, QRP wake intents, and BRP director circulation.</p>
-            </div>
-            <div class="arch-layer">
-              <div class="layer-meta">
-                <strong data-i18n="arch.l2Name">Policy, Protocol &amp; Verification Layer</strong>
-                <span>runtime_protocol · runtime_verify · runtime_executor_policy · runtime_context · runtime_reports</span>
-              </div>
-              <p data-i18n="arch.l2Desc">Protocol-1 source/input/intent digests, ProcessTree verify runner, UI Triad &amp; independent review gates, minimal LOAD packets, and bounded ≤4 KiB brief.</p>
-            </div>
-            <div class="arch-layer arch-layer-foundation">
-              <div class="layer-meta">
-                <strong data-i18n="arch.l1Name">Zero-Import Foundation Layer</strong>
-                <span>runtime_core · runtime_scoring · runtime_security · runtime_actors</span>
-              </div>
-              <p data-i18n="arch.l1Desc">Crash-safe atomic writes (fsync + Windows retry), reentrant OS locks, deterministic complexity scoring (0..100), secret redaction, staged-byte leak scans, and ProcessTree containment.</p>
-            </div>
-          </div>
-
-          <div class="benefits-list">
-            <h3 data-i18n="arch.whyTitle">What it makes effortless</h3>
-            <dl class="spec-dl">
-              <div>
-                <dt data-i18n="arch.b1Title">No re-explaining your codebase</dt>
-                <dd data-i18n="arch.b1Desc"><code>current.md</code> maps every key path and role; <code>boot</code> loads only the active task and exact line ranges needed right now.</dd>
-              </div>
-              <div>
-                <dt data-i18n="arch.b2Title">Smaller models execute reliably</dt>
-                <dd data-i18n="arch.b2Desc">Because tasks list exact file areas, numbered steps, acceptance criteria, and verify commands, a fast L-tier model can finish work planned by a flagship model.</dd>
-              </div>
-              <div>
-                <dt data-i18n="arch.b3Title">Proof is cached, never forged</dt>
-                <dd data-i18n="arch.b3Desc">Unchanged source + inputs reuse existing <code>PASS CACHED</code> receipts; editing a file immediately invalidates stale proof and blocks closure until re-verified.</dd>
-              </div>
-              <div>
-                <dt data-i18n="arch.b4Title">Instant status in any chat or CLI</dt>
-                <dd data-i18n="arch.b4Desc">The default-on <code>PROGRESS_BOARD</code> (<em>İlerleme Panosu</em>) shows percentage, phase, criteria ticks, and active workers with zero extra model tokens.</dd>
-              </div>
-              <div>
-                <dt data-i18n="arch.b5Title">Clean migration from existing trackers</dt>
-                <dd data-i18n="arch.b5Desc">Preview and adopt existing <code>PROJECT_BRAIN.md</code>, <code>.taskmaster</code>, or <code>.planning</code> files with SHA-256 verified outside-project archives before cleanup.</dd>
-              </div>
-            </dl>
           </div>
         </div>
       </div>
@@ -605,12 +642,12 @@
     <!-- Core vs Power & Benchmark -->
     <section id="modes" class="section surface-band">
       <div class="wrap">
-        <div class="section-head">
-          <h2 data-i18n="modes.title">Start lightweight. Unlock power features only when needed.</h2>
-          <p class="section-sub" data-i18n="modes.sub">Version 4.0 draws a hard boundary between standalone Core Brain and strictly opt-in orchestration.</p>
+        <div class="section-head reveal">
+          <h2 data-i18n="modes.title">Start lightweight. Unlock power orchestration only when needed.</h2>
+          <p class="section-sub" data-i18n="modes.sub">Version 4.0 draws a hard boundary between standalone Core Brain (zero external deps) and strictly opt-in multi-CLI orchestration.</p>
         </div>
 
-        <div class="compare-grid">
+        <div class="compare-grid reveal">
           <article class="compare-col">
             <div class="compare-head">
               <h3 data-i18n="modes.coreTitle">Standalone Core</h3>
@@ -641,13 +678,30 @@
         </div>
 
         <!-- Measured Cold-Takeover Benchmark -->
-        <div class="bench-panel">
+        <div class="bench-panel reveal">
           <div class="bench-head">
             <div>
               <h3 data-i18n="bench.title">Measured 2-session cold-takeover A/B benchmark</h3>
-              <p class="bench-sub" data-i18n="bench.sub">Identical 3-feature repositories with an uncommitted mid-project interruption and zero-history cold takeover, measured from real OpenCode session counters (<code>opencode/deepseek-v4.1-flash-free</code>).</p>
+              <p class="bench-sub" data-i18n="bench.sub">Identical 3-feature repositories with an uncommitted mid-project interruption and zero-history cold takeover, measured from real OpenCode session counters (opencode/deepseek-v4.1-flash-free).</p>
             </div>
             <span class="pill pill-amber" data-i18n="bench.passBadge">100% hidden acceptance pass</span>
+          </div>
+
+          <div class="bench-bars">
+            <div class="bbar-item">
+              <div class="bbar-meta"><span data-i18n="bench.bar1">Cold Takeover Total Context Tokens</span><strong class="delta-good tabular">-54.7%</strong></div>
+              <div class="bbar-pair">
+                <div class="bbar-track"><span class="bbar-fill bbar-ctrl" style="width:100%">163,812 (No PB)</span></div>
+                <div class="bbar-track"><span class="bbar-fill bbar-pb" style="width:45.3%">74,209 (Project Brain)</span></div>
+              </div>
+            </div>
+            <div class="bbar-item">
+              <div class="bbar-meta"><span data-i18n="bench.bar2">Cold Takeover Tool Calls</span><strong class="delta-good tabular">-60.0%</strong></div>
+              <div class="bbar-pair">
+                <div class="bbar-track"><span class="bbar-fill bbar-ctrl" style="width:100%">15 tools</span></div>
+                <div class="bbar-track"><span class="bbar-fill bbar-pb" style="width:40%">6 tools</span></div>
+              </div>
+            </div>
           </div>
 
           <div class="table-wrap">
@@ -690,7 +744,7 @@
     <!-- CLI Agent Pool Companion Spotlight -->
     <section id="pool" class="section">
       <div class="wrap">
-        <div class="companion-panel">
+        <div class="companion-panel reveal">
           <div class="companion-copy">
             <h2 data-i18n="pool.title">Built to pair with CLI Agent Pool</h2>
             <p class="lead-compact" data-i18n-html="pool.lead">
@@ -734,12 +788,12 @@
     <!-- Install & Daily Usage -->
     <section id="install" class="section surface-band">
       <div class="wrap">
-        <div class="section-head">
+        <div class="section-head reveal">
           <h2 data-i18n="install.title">Install in under a minute</h2>
           <p class="section-sub" data-i18n="install.sub">Only Git and Python 3.8+ required. Existing Project Brain 1.x–3.x repositories upgrade automatically with untouched raw backups.</p>
         </div>
 
-        <div class="install-grid">
+        <div class="install-grid reveal">
           <div class="install-card">
             <h3>Claude Code</h3>
             <div class="cmd-bar">
@@ -781,7 +835,7 @@
         </div>
 
         <!-- Daily Usage Table -->
-        <div class="usage-block">
+        <div class="usage-block reveal">
           <h3 data-i18n="use.title">How you talk to your agent day-to-day</h3>
           <div class="table-wrap">
             <table>
@@ -821,7 +875,7 @@
 
     <!-- Security, Privacy & Honest Limits -->
     <section id="limits" class="section">
-      <div class="wrap limits-grid">
+      <div class="wrap limits-grid reveal">
         <div>
           <h2 data-i18n="sec.title">Security &amp; privacy by design</h2>
           <ul class="check-list">

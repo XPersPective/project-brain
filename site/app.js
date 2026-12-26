@@ -8,6 +8,116 @@
     cli: "python skills/project-brain/scripts/brain.py boot"
   };
 
+  const MARQUEE_ITEMS = [
+    "Claude Code", "Codex", "Antigravity", "OpenCode", "Gemini CLI",
+    "Cursor", "ZCode", "Qwen Code", "Kimi", "Ollama", "LM Studio",
+    "CLI Agent Pool", "Git Worktrees", "Python 3.8+ stdlib"
+  ];
+
+  const TOPO_SCENARIOS = {
+    parallel: {
+      pillClass: "",
+      pill: { en: "WORK: PARALLEL · max_parallel=4", tr: "WORK: PARALLEL · max_parallel=4" },
+      summary: {
+        en: "Isolated Git worktrees execute PB-013 & PB-014 simultaneously with zero checkout collisions, then merge via single-writer ff-only.",
+        tr: "İzole Git worktree'ler PB-013 ve PB-014'ü çakışmasız paralel yürütür, ardından tek yazarlı ff-only ile main'e birleştirir."
+      },
+      activeEdges: ["git-state", "director", "cap-pool", "wt-1", "wt-2", "wt-3", "commit"],
+      warnEdges: [],
+      amberEdges: ["commit"],
+      activeNodes: ["git-state", "director", "cap-pool", "wt-1", "wt-2", "wt-3"],
+      amberNodes: ["commit"],
+      blockedNodes: [],
+      gates: { ledger: "lit", digest: "lit", review: "lit" },
+      code: `$ brain.py runs plan --parallel 4
+RUN-2041 PB-013 -> worktree/pb-013 (claude-L)    [RUNNING]
+RUN-2042 PB-014 -> worktree/pb-014 (codex-M)     [RUNNING]
+$ brain.py runs verify RUN-2041 && brain.py runs integrate RUN-2041
+INTEGRATED PB-013 (ff-only) | PB-Agent: claude-L | PB-Reviewer: codex-M`
+    },
+    takeover: {
+      pillClass: "amber",
+      pill: { en: "STATE: RESUME · PASS CACHED (-54.7% TOKENS)", tr: "STATE: RESUME · PASS CACHED (-%54.7 TOKEN)" },
+      summary: {
+        en: "Previous session ended mid-sprint. A brand-new model runs boot with zero chat history, skips intact checks, and resumes exact next work.",
+        tr: "Önceki oturum yarıda kesildi. Sıfır sohbet geçmişli yeni model boot çalıştırır, sağlam kanıtları PASS CACHED ile atlar ve devam eder."
+      },
+      activeEdges: ["git-state", "director", "wt-1"],
+      warnEdges: [],
+      amberEdges: ["commit"],
+      activeNodes: ["git-state", "director", "wt-1"],
+      amberNodes: ["commit"],
+      blockedNodes: [],
+      gates: { ledger: "amber", digest: "lit", review: "lit" },
+      code: `$ brain.py boot --new-session
+STATE: RESUME | TAKEOVER_CHECK: SKIP (intact digest=7c3b91a0)
+PB-002 review: PASS valid on current digest (DO NOT re-review; run accept)
+PROGRESS_BOARD: [████████░░] 80% | EXECUTION | Tasks 12/15
+LOAD: .project-brain/tasks/PB-013.md .project-brain/current.md (lines 3-40)`
+    },
+    proof: {
+      pillClass: "warn",
+      pill: { en: "BLOCKED · DIGEST MISMATCH (TRUST NOTHING UNVERIFIED)", tr: "ENGEL · ÖZET UYUŞMAZLIĞI (KANITSIZ GEÇİŞ YOK)" },
+      summary: {
+        en: "A source file changed after testing. Protocol-1 immediately invalidates stale proof and refuses accept until fresh check + review pass.",
+        tr: "Test sonrası bir kaynak dosya değişti. Protokol-1 eski kanıtı anında geçersiz kılar; taze check + review olmadan accept engellenir."
+      },
+      activeEdges: ["git-state", "director"],
+      warnEdges: ["wt-3", "commit"],
+      amberEdges: [],
+      activeNodes: ["git-state", "director"],
+      amberNodes: [],
+      blockedNodes: ["wt-3", "commit"],
+      gates: { ledger: "", digest: "warn", review: "warn" },
+      code: `$ brain.py accept PB-013
+BLOCKED: STALE_EVIDENCE (src/parser/dates.py modified after digest 7c3b91a0)
+STATE: DIRTY | TAKEOVER_CHECK: REQUIRED
+ACTION: Run \`brain.py check PB-013\` and independent \`review\` before accept.`
+    },
+    relay: {
+      pillClass: "amber",
+      pill: { en: "BRP HANDOFF · ONE-TIME HASHED BATON TOKEN", tr: "BRP DEVİR · TEK KULLANIMLIK HASH'Lİ BATON" },
+      summary: {
+        en: "Director account nears its 5h quota floor. Baton Relay checkpoints, cancels predecessor, and hands ownership to the next healthy CAP account.",
+        tr: "Yönetici hesabı 5s kota eşiğine yaklaştı. Baton Relay checkpoint alır, eski görevi kapatır ve sahipliği sağlıklı sıradaki CAP hesabına devreder."
+      },
+      activeEdges: ["git-state", "cap-pool", "wt-2"],
+      warnEdges: [],
+      amberEdges: ["director", "commit"],
+      activeNodes: ["git-state", "cap-pool", "wt-2"],
+      amberNodes: ["director", "commit"],
+      blockedNodes: [],
+      gates: { ledger: "amber", digest: "lit", review: "lit" },
+      code: `$ brain.py relay handoff --reason "quota_floor_10pct"
+BATON_HANDOFF gen=2 | from=codex-acc1 (8%) -> to=claude-acc2 (81%)
+cap_preflight: ALL_GREEN (pb-director/1) | secretEnv baton token issued
+TAKEOVER confirmed | predecessor cancelled | single-director invariant intact`
+    }
+  };
+
+  const PROOF_STATES = {
+    intact: {
+      en: `<span class="t-ok">CHECK PB-013: PASS CACHED (0.0s)</span>
+<span class="t-dim">digest=7c3b91a0 matches Areas + Inputs + Intent</span>
+<span class="t-accent">REVIEW: PASS (codex-reviewer != claude-owner)</span>
+<span class="t-ok">ACCEPT: ALLOWED → ready for human Git commit</span>`,
+      tr: `<span class="t-ok">CHECK PB-013: PASS CACHED (0.0s)</span>
+<span class="t-dim">digest=7c3b91a0 Areas + Inputs + Hedef ile eşleşti</span>
+<span class="t-accent">REVIEW: PASS (codex-reviewer != claude-owner)</span>
+<span class="t-ok">ACCEPT: ONAYLANDI → insan Git commit'ine hazır</span>`
+    },
+    tampered: {
+      en: `<span class="t-warn">STATE: DIRTY · STALE_EVIDENCE</span>
+<span class="t-dim">src/parser/dates.py edited after digest 7c3b91a0</span>
+<span class="t-warn">ACCEPT: BLOCKED (forged or stale DONE rejected)</span>
+<span class="t-amber">NEXT: re-run \`PB check\` + independent \`PB review\`</span>`,
+      tr: `<span class="t-warn">STATE: DIRTY · ESKİMİŞ KANIT</span>
+<span class="t-dim">src/parser/dates.py 7c3b91a0 özetinden sonra değişti</span>
+<span class="t-warn">ACCEPT: ENGELLENDİ (kanıtlanmamış DONE reddedilir)</span>
+<span class="t-amber">SONRAKİ: \`PB check\` + bağımsız \`PB review\` çalıştırın</span>`
+    }
+  };
+
   const FILE_SAMPLES = {
     current: {
       path: ".project-brain/current.md",
@@ -103,7 +213,7 @@ commands:
     score: {
       en: {
         title: "1. Deterministic complexity scoring",
-        desc: "Scores task surface, file count, and risk floor (0..100) into Tier L, M, or H so cheap models handle simple work and flagship models focus on high-risk architecture."
+        desc: "Scores task surface, file count, and risk floor (0..100) into Tier L, M, or H so fast models handle simple work and flagship models focus on high-risk architecture."
       },
       tr: {
         title: "1. Deterministik karmaşıklık puanlama",
@@ -196,119 +306,96 @@ PROGRESS_BOARD: [█████████░] 87% | EXECUTION | Tasks 13/15`
       skip: "Skip to content",
       copy: "Copy",
       copied: "Copied",
-      "nav.studio": "Live Preview",
+      "nav.flow": "Live Flow",
+      "nav.studio": "Studio",
       "nav.caps": "10 Capabilities",
-      "nav.arch": "Architecture",
       "nav.modes": "Core vs Power",
       "nav.pool": "CLI Agent Pool",
       "nav.install": "Install",
-      "hero.title": "One Git memory. Every coding agent. <span class=\"accent\">Verified handoffs.</span>",
-      "hero.lead": "<strong>Project Brain is a Git-native, proof-mandatory, crash-resilient project memory and planning protocol for coding agents</strong> — any agent (strong or small) picks up your project right where the last one stopped, with zero chat history. Plans, verified architecture, isolated parallel worktree runs, and digest-bound evidence live in Git.",
-      "caps.title": "10 capabilities built for real multi-agent engineering",
-      "caps.sub": "Every piece is engineered to eliminate chat-history fragility: repo-native memory, smaller-model executability, mandatory proof, isolated parallel worktrees, and quota-aware multi-CLI delegation.",
-      "caps.g1Title": "Git-native memory & proof-mandatory protocol",
-      "caps.g1Pill": "Zero chat history",
-      "caps.c1Title": "Git-native project memory",
-      "caps.c1Desc": "Architecture, goals, tasks, constraints, ADRs, and verify config live inside the repository. Git commits mark checkpoints and bodies carry evidence — any agent resumes cold without chat history.",
-      "caps.c2Title": "“The plan is the product” — smaller models execute",
-      "caps.c2Desc": "Tasks specify exact file paths, numbered steps, checkable acceptance criteria, and verify commands so even a weaker model with zero history executes accurately when you switch models.",
-      "caps.c3Title": "Trust nothing unverified",
-      "caps.c3Desc": "Every agent verifies inherited state and repairs plans only with ADR-recorded evidence. Hash-bound evidence, PASS/BLOCKED review verdicts, and accept gates reject unverified claims.",
-      "caps.c9Title": "One-command status & ultra-light views",
-      "caps.c9Desc": "brain.py boot prints state, target, focus, zero-token PROGRESS_BOARD, and next step in one call — paired with ≤4 KiB JSON brief and <25-token 1-line watch.",
-      "caps.g2Title": "Parallel isolated worktrees & crash-safe orchestration",
-      "caps.g2Pill": "SQLite WAL + Git Worktrees",
-      "caps.c5Title": "Parallel tasks in isolated Git worktrees",
-      "caps.c5Desc": "brain.py runs plan|prepare|submit|observe|wait|verify|integrate|cancel|cleanup executes concurrent tasks inside isolated Git worktrees for conflict-free writing and single-writer ff-only merges.",
-      "caps.c4Title": "Crash-safe resume & quota continuation",
-      "caps.c4Desc": "Transactional SQLite WAL run ledger survives crashes and reads back uncertain jobs before retrying. boot reports STATE: RESUME and unfinished runs, while QRP and Baton Relay checkpoint and resume across quota resets.",
-      "caps.c6Title": "Director profile + multi-CLI delegation",
-      "caps.c6Desc": "Runs profile:\"director\", kind:\"write\", mode:\"execute\" with delegate <task> --cli --model --effort low|medium|high across mixed / cap-* modes via CLI Agent Pool capability negotiation.",
-      "caps.g3Title": "Quota-aware pooling, zero deps & safe adoption",
-      "caps.g3Pill": "Any agent · Any repo",
-      "caps.c7Title": "Quota & multi-account aware routing (CAP)",
-      "caps.c7Desc": "External CLI discovery, isolated per-email accounts, and live 5h/weekly quota tracking stay in CLI Agent Pool — when a route nears its limit, new work shifts to an available pool alternative automatically.",
-      "caps.c8Title": "Zero dependencies, every coding agent",
-      "caps.c8Desc": "Works with Claude Code, Codex, Antigravity, OpenCode, and any Agent Skills tool via plugin marketplace or npx skills add. brain.py init appends an auto-load pointer to AGENTS.md.",
-      "caps.c10Title": "Legacy & foreign tracker migration",
-      "caps.c10Desc": "Detects and adopts .taskmaster and .planning systems (requiring a reviewed destination or drop reason plus verified outside-project archive), and upgrades older Brain schemas with untouched raw backups.",
-      "diff.title": "How Project Brain stands apart from chat-history memory",
-      "diff.sub": "Six structural differences that keep multi-session software delivery predictable.",
-      "diff.thDim": "Dimension",
-      "diff.thOld": "Chat-history / ad-hoc agents",
-      "diff.thPb": "Project Brain 4.0.6",
-      "diff.r1Dim": "Memory location",
-      "diff.r1Old": "Locked inside one chat thread or vendor cloud",
-      "diff.r1Pb": "Git repo state — portable, diffable, auditable across every vendor",
-      "diff.r2Dim": "Verification",
-      "diff.r2Old": "Trusts “tests look good” from chat text",
-      "diff.r2Pb": "Mandatory hash-bound evidence + PASS/BLOCKED review verdict",
-      "diff.r3Dim": "Model switching",
-      "diff.r3Old": "Needs a flagship model with full session context",
-      "diff.r3Pb": "Executable specs written so even weaker models finish reliably",
-      "diff.r4Dim": "Parallel & crash safety",
-      "diff.r4Old": "Single checkout conflicts; crashes lose in-flight state",
-      "diff.r4Pb": "Crash-safe SQLite WAL ledger + isolated parallel Git worktrees",
-      "diff.r5Dim": "Quota & accounts",
-      "diff.r5Old": "Hard stops on 5h/weekly rate limits",
-      "diff.r5Pb": "CAP quota/account-aware routing + QRP & Baton Relay circulation",
-      "diff.r6Dim": "Dependencies",
-      "diff.r6Old": "Vector databases, plugins, API keys, or cloud lock-in",
-      "diff.r6Pb": "Zero dependencies — Git + Python 3.8+ stdlib, works with any agent",
-      "hero.ctaInstall": "Install the skill",
-      "hero.ctaArch": "See how it works",
-      "hero.ctaRelease": "Latest release",
-      "hero.f1": "Python 3.8+ stdlib only",
-      "hero.f2": "Zero server, zero telemetry",
-      "hero.f3": "20 acyclic modules · MIT",
-      "hero.f4": "Human Git identity only",
+      "hero.title": "Chat history fades. <span class=\"accent\">Git memory executes.</span>",
+      "hero.lead": "<strong>Project Brain is the Git-native, proof-mandatory, crash-resilient memory and planning protocol for coding agents.</strong> Your Goal, verified architecture, executable task specs, parallel isolated Git worktrees, and hash-bound test proof live inside the repository — so any coding agent, strong or small, resumes cold with zero chat history.",
+      "hero.ctaInstall": "Quick Install",
+      "hero.ctaFlow": "Simulate live flow",
+      "hero.ctaRelease": "v4.0.6 Release",
+      "hero.f1": "Git + Python 3.8+ stdlib only",
+      "hero.f2": "Isolated parallel worktrees",
+      "hero.f3": "Hash-bound proof & review",
+      "hero.f4": "Zero telemetry · Human Git commits",
       "hero.stat1Label": "Cold-takeover context",
-      "hero.stat2Label": "Runtime dependencies",
-      "hero.stat3Label": "SKILL.md footprint",
-      "hero.statNote": "Cold-takeover delta from 2-session OpenCode A/B benchmark (see benchmark below).",
-      "studio.title": "Inspect what happens inside a repository",
-      "studio.sub": "Switch views below to see the exact deterministic CLI output, .project-brain/ files, Protocol-1 proof loop, and optional multi-CLI scaling.",
+      "hero.stat2Label": "Runtime deps",
+      "hero.stat3Label": "SKILL.md size",
+      "hero.statNote": "Cold-takeover delta measured in 2-session OpenCode A/B benchmark (details below).",
+      "marquee.label": "Works seamlessly across every coding agent, model tier, and optional local CLI pool",
+      "topo.title": "Watch how Project Brain orchestrates work live",
+      "topo.sub": "Switch between four real-world scenarios — parallel isolated worktrees, zero-history cold takeover, proof-mandatory blocking, and Baton Relay quota handoff — to see the exact deterministic flow.",
+      "topo.mParallel": "Parallel Worktrees (×4)",
+      "topo.mTakeover": "Cold Takeover (PASS CACHED)",
+      "topo.mProof": "Unverified Edit Blocked",
+      "topo.mRelay": "Quota → Baton Relay (BRP)",
+      "caps.title": "10 capabilities engineered to beat chat-history fragility",
+      "caps.sub": "From Git-native memory and weaker-model executability to isolated parallel worktrees, crash-safe SQLite WAL ledgers, and quota-aware CLI pooling.",
+      "bento.c1Title": "1. Repo state in Git — not trapped in chat history",
+      "bento.c1Pill": "Zero chat history",
+      "bento.c1Desc": "Goals, verified architecture, tasks, constraints, and ADRs live in .project-brain/. Git commit trailers mark checkpoints and bodies carry proof.",
+      "bento.before": "Chat-history agents",
+      "bento.after": "Project Brain 4.0.6",
+      "bento.b1": "Memory dies when the thread fills up or crashes",
+      "bento.b2": "Trusts “tests look good” without checking source diffs",
+      "bento.b3": "Breaks when you drop to a smaller or cheaper model",
+      "bento.b4": "Parallel edits collide in one checkout",
+      "bento.a1": "Portable, diffable Git truth (.project-brain/ + commits)",
+      "bento.a2": "Mandatory hash-bound check, evidence, review & accept",
+      "bento.a3": "Executable specs written so even weaker models finish",
+      "bento.a4": "Crash-safe SQLite WAL ledger + isolated Git worktrees",
+      "bento.c2Title": "3. Proof-mandatory gate (trust nothing unverified)",
+      "bento.c2Desc": "Test how digest binding handles intact proof vs. unverified edits in real time:",
+      "bento.pIntact": "Intact files (PASS CACHED)",
+      "bento.pTampered": "Unverified edit (DIRTY)",
+      "bento.c3Title": "5. Parallel isolated Git worktrees",
+      "bento.c3Desc": "PB runs executes concurrent workers in isolated worktrees for conflict-free writing and single-writer ff-only integration.",
+      "bento.c4Title": "4. Crash-safe SQLite WAL ledger",
+      "bento.c4Desc": "Reservations survive crashes and read back uncertain jobs before retrying. QRP & Baton Relay resume cleanly across quota windows.",
+      "bento.w1": "Atomic reserve",
+      "bento.w2": "Checkpoint",
+      "bento.w3": "Readback & go",
+      "bento.c5Title": "9. One-command boot & Progress Board",
+      "bento.c5Desc": "brain.py boot emits state, focus, PROGRESS_BOARD, and next action in one shot — plus brief (≤4 KiB) and watch.",
+      "bento.lm1": "Full state + PROGRESS_BOARD",
+      "bento.lm2": "Read-only ≤4 KiB JSON",
+      "bento.lm3": "1-line <25 est. tokens",
+      "bento.c6Title": "6 & 7. Director profile (pb-director/1) + CAP quota routing",
+      "bento.c6Desc": "Runs profile:\"director\", delegate --cli --model --effort across mixed / cap-*. CLI Agent Pool tracks isolated per-email accounts and 5h/weekly quotas — automatically routing around low-quota accounts.",
+      "bento.qSkip": "7% · skipped (<10% floor)",
+      "bento.qRoute": "78% · routed (M/H tasks)",
+      "bento.qFree": "free · routed (L tasks)",
+      "bento.c7Title": "2, 8 & 10. Smaller-model plans, zero deps & safe migration",
+      "bento.c7Desc": "Executable specs let weaker models finish work planned by flagship models. Requires zero pip packages; brain.py init auto-wires AGENTS.md, while legacy / migrate safely adopt .taskmaster, .planning, and older Brain repos with SHA-256 archives.",
+      "bento.pm1T": "Executable specs",
+      "bento.pm1D": "Exact paths · steps · verify cmds",
+      "bento.pm2T": "Zero dependencies",
+      "bento.pm2D": "Stdlib Python · every agent",
+      "bento.pm3T": "Safe migration",
+      "bento.pm3D": ".taskmaster · .planning · backups",
+      "studio.title": "Inspect the exact files and CLI output",
+      "studio.sub": "Explore live deterministic brain.py boot output, the .project-brain/ directory, every step of Protocol-1, and the 4-layer acyclic architecture.",
       "studio.tabBoot": "Boot & Board",
       "studio.tabFiles": ".project-brain/ Files",
       "studio.tabProto": "Protocol-1 Proof",
-      "studio.tabRelay": "CAP & Baton Relay",
+      "studio.tabArch": "4-Layer Runtime",
       "studio.badge": "Interactive preview",
       "studio.boardOn": "PB board: ON",
       "studio.boardOff": "PB board: OFF",
       "studio.bootWhyTitle": "Why this beats chat history",
       "studio.bootPoint1": "<strong>Exact minimal slice:</strong> <code>LOAD:</code> points the agent only to the active task and exact line ranges in <code>current.md</code>.",
-      "studio.bootPoint2": "<strong>Zero wasted re-runs:</strong> <code>TAKEOVER_CHECK: SKIP</code> proves prior commits are intact so the agent does not burn tokens re-testing.",
-      "studio.bootPoint3": "<strong>Zero-token Progress Board:</strong> deterministic status block works in every chat &amp; CLI agent; hide anytime with <code>PB board off</code>.",
-      "studio.bootPoint4": "<strong>1-line safe defaults:</strong> core starts in <code>native · parallel (auto) · QRP off · BRP off</code> without setup friction.",
+      "studio.bootPoint2": "<strong>Zero wasted re-runs:</strong> <code>TAKEOVER_CHECK: SKIP</code> proves prior commits are intact so the agent never burns tokens re-testing.",
+      "studio.bootPoint3": "<strong>Zero-token Progress Board:</strong> deterministic status works across every chat &amp; CLI agent; toggle with <code>PB board off</code>.",
+      "studio.bootPoint4": "<strong>1-line safe defaults:</strong> core starts in <code>native · parallel (auto) · QRP off · BRP off</code> without setup ceremony.",
       "files.roleCurrent": "Verified architecture",
       "files.roleTarget": "User goal & scope",
       "files.roleTask": "Executable task spec",
       "files.roleConstraints": "Hard invariants",
       "files.roleAdr": "Design rationale",
       "files.roleConfig": "Verify cmds & policy",
-      "relay.lane1": "Director (Lead Agent)",
-      "relay.lane1Sub": "Owns target, task queue, digests, acceptance & human Git commits",
-      "relay.lane2": "Execution Layer (Core or Opt-In CAP)",
-      "relay.coreDesc": "Zero external dependencies · host subagents",
-      "relay.capDesc": "Codex, Claude, OpenCode, Qwen, Kimi, Ollama · live quotas",
-      "relay.title": "Scale only when you need it",
-      "relay.p1": "<strong>Isolated worktrees:</strong> <code>PB runs</code> gives workers separate Git worktrees and fast-forward-only single-writer merges after independent verification.",
-      "relay.p2": "<strong>Quota Recovery (QRP):</strong> checkpoints before a director's quota floor and prepares a verified same-chat wake intent.",
-      "relay.p3": "<strong>Baton Relay (BRP):</strong> passes one-time hashed baton tokens across multiple CAP accounts with automatic failover — never two concurrent directors.",
-      "relay.link": "Explore CLI Agent Pool website →",
-      "story.title": "What happens across real multi-session projects",
-      "story.sub": "No matter which model started the project or why the last chat stopped, the repository carries the complete baton.",
-      "story.s1Phase": "Session 1 · Strong model",
-      "story.s1Title": "Genesis & locked plan",
-      "story.s1Desc": "Maps the codebase once, asks the concrete questions that shape your Goal, records constraints and ADRs, and writes an executable task roadmap in .project-brain/.",
-      "story.s2Phase": "Session 2 · Limit hit or crash",
-      "story.s2Title": "Verified execution",
-      "story.s2Desc": "Scores each task, runs shell-free checks in ProcessTree, requires independent review on medium/high risk, and commits verified checkpoints with your human Git identity.",
-      "story.s3Phase": "Session 3 · Any model or vendor",
-      "story.s3Title": "Zero-history cold takeover",
-      "story.s3Desc": "Open a brand-new chat and say “continue” or “devam et”. The next agent runs boot, skips intact checks via PASS CACHED, and finishes the queue.",
-      "arch.title": "Acyclic 4-layer architecture, zero dependencies",
-      "arch.sub": "All 20 runtime modules under skills/project-brain/scripts/ are strictly acyclic, Python 3.8+ AST-verified, and use only the standard library — zero pip installs, zero background daemons required for core use.",
       "arch.l4Name": "Entry & Migration Layer",
       "arch.l4Desc": "Unified CLI entry point, legacy schema ≤3 / PROJECT_BRAIN.md migration with raw backups, and foreign tracker adoption (.taskmaster, .planning).",
       "arch.l3Name": "Orchestration & Recovery Layer",
@@ -317,19 +404,8 @@ PROGRESS_BOARD: [█████████░] 87% | EXECUTION | Tasks 13/15`
       "arch.l2Desc": "Protocol-1 source/input/intent digests, ProcessTree verify runner, UI Triad & independent review gates, minimal LOAD packets, and bounded ≤4 KiB brief.",
       "arch.l1Name": "Zero-Import Foundation Layer",
       "arch.l1Desc": "Crash-safe atomic writes (fsync + Windows retry), reentrant OS locks, deterministic complexity scoring (0..100), secret redaction, staged-byte leak scans, and ProcessTree containment.",
-      "arch.whyTitle": "What it makes effortless",
-      "arch.b1Title": "No re-explaining your codebase",
-      "arch.b1Desc": "current.md maps every key path and role; boot loads only the active task and exact line ranges needed right now.",
-      "arch.b2Title": "Smaller models execute reliably",
-      "arch.b2Desc": "Because tasks list exact file areas, numbered steps, acceptance criteria, and verify commands, a fast L-tier model can finish work planned by a flagship model.",
-      "arch.b3Title": "Proof is cached, never forged",
-      "arch.b3Desc": "Unchanged source + inputs reuse existing PASS CACHED receipts; editing a file immediately invalidates stale proof and blocks closure until re-verified.",
-      "arch.b4Title": "Instant status in any chat or CLI",
-      "arch.b4Desc": "The default-on PROGRESS_BOARD (İlerleme Panosu) shows percentage, phase, criteria ticks, and active workers with zero extra model tokens.",
-      "arch.b5Title": "Clean migration from existing trackers",
-      "arch.b5Desc": "Preview and adopt existing PROJECT_BRAIN.md, .taskmaster, or .planning files with SHA-256 verified outside-project archives before cleanup.",
-      "modes.title": "Start lightweight. Unlock power features only when needed.",
-      "modes.sub": "Version 4.0 draws a hard boundary between standalone Core Brain and strictly opt-in orchestration.",
+      "modes.title": "Start lightweight. Unlock power orchestration only when needed.",
+      "modes.sub": "Version 4.0 draws a hard boundary between standalone Core Brain (zero external deps) and strictly opt-in multi-CLI orchestration.",
       "modes.coreTitle": "Standalone Core",
       "modes.corePill": "Default · Zero external deps",
       "modes.coreLead": "Works out of the box with only Git and Python 3.8+ in any coding agent.",
@@ -347,6 +423,8 @@ PROGRESS_BOARD: [█████████░] 87% | EXECUTION | Tasks 13/15`
       "bench.title": "Measured 2-session cold-takeover A/B benchmark",
       "bench.sub": "Identical 3-feature repositories with an uncommitted mid-project interruption and zero-history cold takeover, measured from real OpenCode session counters (opencode/deepseek-v4.1-flash-free).",
       "bench.passBadge": "100% hidden acceptance pass",
+      "bench.bar1": "Cold Takeover Total Context Tokens",
+      "bench.bar2": "Cold Takeover Tool Calls",
       "bench.thPhase": "Session phase",
       "bench.thControl": "Without Project Brain",
       "bench.thPb": "With Project Brain 4.0.x",
@@ -403,89 +481,89 @@ PROGRESS_BOARD: [█████████░] 87% | EXECUTION | Tasks 13/15`
       skip: "İçeriğe geç",
       copy: "Kopyala",
       copied: "Kopyalandı",
-      "nav.studio": "Canlı Önizleme",
+      "nav.flow": "Canlı Akış",
+      "nav.studio": "Stüdyo",
       "nav.caps": "10 Özellik",
-      "nav.arch": "Mimari",
       "nav.modes": "Çekirdek & Güç",
       "nav.pool": "CLI Agent Pool",
       "nav.install": "Kurulum",
-      "hero.title": "Tek Git hafızası. Her kodlama ajanı. <span class=\"accent\">Doğrulanmış devir teslim.</span>",
-      "hero.lead": "<strong>Project Brain, kodlama ajanları için Git-native, kanıt zorunlu, crash'e dayanıklı proje hafızası ve planlama protokolüdür</strong> — güçlü ya da zayıf herhangi bir ajan projeyi sohbet geçmişi olmadan kaldığı yerden devralabilir. Planlar, doğrulanmış mimari, izole paralel worktree koşuları ve özet-bağlı kanıtlar doğrudan Git'te yaşar.",
-      "caps.title": "Gerçek çok-ajanlı mühendislik için 10 benzersiz yetenek",
-      "caps.sub": "Her parça sohbet geçmişine bağlı kırılganlığı ortadan kaldırmak için tasarlandı: depo-yerli hafıza, zayıf modelle yürütülebilir planlar, kanıt zorunluluğu, izole paralel worktree'ler ve kota farkındalıklı çoklu-CLI yönlendirmesi.",
-      "caps.g1Title": "Git-native proje hafızası ve kanıt zorunlu protokol",
-      "caps.g1Pill": "Sohbet geçmişi gerektirmez",
-      "caps.c1Title": "Git-native proje hafızası",
-      "caps.c1Desc": "Mimari, hedef, görevler, kısıtlar, ADR'ler ve test ayarları doğrudan repoda (.project-brain/) yaşar. Git commit'leri checkpoint'leri işaretler, body'ler kanıtı taşır — yeni ajan sıfır sohbet geçmişiyle devralır.",
-      "caps.c2Title": "“Plan üründür” — zayıf model bile yürütebilir",
-      "caps.c2Desc": "Görevler kesin dosya yolları, numaralı adımlar, kontrol edilebilir kabul kriterleri ve doğrulama komutlarıyla yazılır; model değişse veya zayıf modele geçilse bile plan sorunsuz çalışır.",
-      "caps.c3Title": "Doğrulanmamış hiçbir şeye güvenmeme",
-      "caps.c3Desc": "Her ajan devraldığı durumu doğrular, planı yalnızca kanıtla onarır ve ADR'ye kaydeder. Hash'li evidence, PASS/BLOCKED review kararları ve accept kapıları ajanın sözüne körü körüne güvenmez.",
-      "caps.c9Title": "Tek komutla durum özeti ve hafif modlar",
-      "caps.c9Desc": "brain.py boot tek çıktıda durum, hedef, odak görev, sıfır-token PROGRESS_BOARD ve sonraki adımı verir — ≤4 KiB JSON brief ve <25 token tek satırlık watch ile birlikte.",
-      "caps.g2Title": "İzole worktree ile paralel yürütme ve crash'e dayanıklılık",
-      "caps.g2Pill": "SQLite WAL + Git Worktree",
-      "caps.c5Title": "İzole Git worktree'lerde paralel görev yürütme",
-      "caps.c5Desc": "brain.py runs plan|prepare|submit|observe|wait|verify|integrate|cancel|cleanup komutu WORK: parallel | max_parallel=4 ile izole Git worktree'lerde çakışmasız paralel yazma ve tek yazarlı ff-only birleştirme sağlar.",
-      "caps.c4Title": "Crash sonrası kesintisiz devam ve kota kurtarma",
-      "caps.c4Desc": "İşlemsel SQLite WAL run ledger çökmelerden sağ çıkar, belirsiz işleri yeniden denemeden önce okur. boot çıktısında STATE: RESUME ve unfinished runs görünür; QRP ve Baton Relay kota yenilenince kaldığı yerden sürdürür.",
-      "caps.c6Title": "Director profili + dış CLI'lara delege",
-      "caps.c6Desc": "profile:\"director\", kind:\"write\", mode:\"execute\" ve delegate <task> --cli --model --effort low|medium|high ile mixed / cap-* modlarında CLI Agent Pool üzerinden pb-director/1 destekli çoklu CLI yürütmesi.",
-      "caps.g3Title": "Kota/hesap farkındalıklı havuz, sıfır bağımlılık ve güvenli göç",
-      "caps.g3Pill": "Her ajan · Her depo",
-      "caps.c7Title": "Kota ve çoklu hesap farkındalıklı yönlendirme (CAP)",
-      "caps.c7Desc": "Dış CLI keşfi, e-posta bazlı izole hesaplar ve canlı 5 saatlik/haftalık kota takibi CLI Agent Pool'da yaşar — kota dolduğunda yeni iş aynı havuzdaki uygun alternatife otomatik yönlendirilir.",
-      "caps.c8Title": "Sıfır harici bağımlılık, her kodlama ajanıyla çalışma",
-      "caps.c8Desc": "Yalnızca Git + Python 3.8+ (stdlib). Claude Code, Codex, Antigravity, OpenCode veya herhangi bir Agent Skills aracına plugin ya da npx skills add ile kurulur; brain.py init AGENTS.md'ye otomatik yükleme bloğu ekler.",
-      "caps.c10Title": "Legacy ve harici planlama sistemlerinden güvenli göç",
-      "caps.c10Desc": "legacy komutu .taskmaster ve .planning sistemlerini tespit edip içe aktarır (her eski dosya için hedef veya bırakma gerekçesi + proje dışı doğrulanmış arşiv); migrate eski Brain şemalarını ham yedekle dönüştürür.",
-      "diff.title": "Project Brain sohbet-geçmişi tabanlı çözümlerden nasıl ayrışır?",
-      "diff.sub": "Çok oturumlu yazılım geliştirmeyi öngörülebilir kılan 6 yapısal fark.",
-      "diff.thDim": "Boyut",
-      "diff.thOld": "Sohbet geçmişi / klasik ajanlar",
-      "diff.thPb": "Project Brain 4.0.6",
-      "diff.r1Dim": "Hafıza yeri",
-      "diff.r1Old": "Tek bir sohbet penceresine veya buluta hapsolur",
-      "diff.r1Pb": "Git repo durumu — taşınabilir, diff alınabilir, denetlenebilir",
-      "diff.r2Dim": "Doğrulama",
-      "diff.r2Old": "Ajanın “testler geçti” beyanına güvenir",
-      "diff.r2Pb": "Zorunlu hash'li evidence + bağımsız PASS/BLOCKED review kararı",
-      "diff.r3Dim": "Model değişimi",
-      "diff.r3Old": "Tam bağlamlı güçlü model oturumu gerektirir",
-      "diff.r3Pb": "Zayıf modelin bile yürütebileceği çalıştırılabilir görev spec'leri",
-      "diff.r4Dim": "Paralel & crash güvenliği",
-      "diff.r4Old": "Tek klasörde çakışır; çökmede yarım iş kaybolur",
-      "diff.r4Pb": "Crash-safe SQLite WAL ledger + izole paralel Git worktree'ler",
-      "diff.r5Dim": "Kota & çoklu hesap",
-      "diff.r5Old": "5 saatlik/haftalık limitte oturum tıkanır",
-      "diff.r5Pb": "CAP kota/hesap farkındalıklı yönlendirme + QRP ve Baton Relay",
-      "diff.r6Dim": "Bağımlılıklar",
-      "diff.r6Old": "Vektör DB, harici servis veya sağlayıcı kilidi",
-      "diff.r6Pb": "Sıfır bağımlılık — Git + Python 3.8+ stdlib, her ajanla çalışır",
-      "hero.ctaInstall": "Skill'i kur",
-      "hero.ctaArch": "Nasıl çalışır?",
-      "hero.ctaRelease": "Son sürüm",
-      "hero.f1": "Sadece Python 3.8+ stdlib",
-      "hero.f2": "Sunucu yok, telemetri yok",
-      "hero.f3": "20 döngüsüz modül · MIT",
-      "hero.f4": "Yalnızca insan Git kimliği",
+      "hero.title": "Sohbet geçmişi uçar. <span class=\"accent\">Git hafızası yürütür.</span>",
+      "hero.lead": "<strong>Project Brain, kodlama ajanları için Git-native, kanıt zorunlu, crash'e dayanıklı proje hafızası ve planlama protokolüdür.</strong> Hedefiniz, doğrulanmış mimari, çalıştırılabilir görev spec'leri, izole paralel Git worktree koşuları ve hash'li test kanıtları doğrudan repoda yaşar — güçlü ya da zayıf herhangi bir ajan sıfır sohbet geçmişiyle kaldığı yerden devralır.",
+      "hero.ctaInstall": "Hızlı Kurulum",
+      "hero.ctaFlow": "Canlı akışı dene",
+      "hero.ctaRelease": "v4.0.6 Sürümü",
+      "hero.f1": "Sadece Git + Python 3.8+ stdlib",
+      "hero.f2": "İzole paralel worktree'ler",
+      "hero.f3": "Hash'li kanıt & bağımsız inceleme",
+      "hero.f4": "Sıfır telemetri · İnsan Git commit",
       "hero.stat1Label": "Soğuk devir bağlamı",
       "hero.stat2Label": "Harici bağımlılık",
       "hero.stat3Label": "SKILL.md boyutu",
-      "hero.statNote": "2 oturumlu OpenCode A/B ölçümünden soğuk devir farkı (detaylar aşağıda).",
-      "studio.title": "Bir deponun içinde neler olduğunu canlı inceleyin",
-      "studio.sub": "Deterministik CLI çıktısını, .project-brain/ dosyalarını, Protokol-1 kanıt döngüsünü ve isteğe bağlı çoklu-CLI ölçeklemesini görmek için sekmeleri değiştirin.",
+      "hero.statNote": "2 oturumlu OpenCode A/B testinde ölçülen soğuk devir farkı (detaylar aşağıda).",
+      "marquee.label": "Kullandığınız her kodlama ajanı, model seviyesi ve yerel CLI havuzuyla kutudan çıktığı gibi çalışır",
+      "topo.title": "Project Brain'in işi canlı nasıl yönettiğini izleyin",
+      "topo.sub": "İzole paralel worktree'ler, sıfır geçmişli soğuk devralma, kanıt zorunlu engelleme ve Baton Relay kota devri senaryoları arasında geçiş yaparak deterministik akışı görün.",
+      "topo.mParallel": "Paralel Worktree (×4)",
+      "topo.mTakeover": "Soğuk Devir (PASS CACHED)",
+      "topo.mProof": "Kanıtsız Değişiklik Engeli",
+      "topo.mRelay": "Kota → Baton Relay (BRP)",
+      "caps.title": "Sohbet geçmişi kırılganlığını bitiren 10 benzersiz özellik",
+      "caps.sub": "Git-native hafıza ve zayıf modelle yürütülebilir planlardan izole paralel worktree'lere, crash'e dayanıklı SQLite WAL defterine ve kota farkındalıklı CLI havuzuna.",
+      "bento.c1Title": "1. Sohbet geçmişi değil, Git'te yaşayan repo durumu",
+      "bento.c1Pill": "Sohbet geçmişi gerektirmez",
+      "bento.c1Desc": "Hedefler, doğrulanmış mimari, görevler, kısıtlar ve ADR'ler .project-brain/ içinde yaşar. Git commit'leri checkpoint'leri işaretler, body'ler kanıtı taşır.",
+      "bento.before": "Sohbet tabanlı ajanlar",
+      "bento.after": "Project Brain 4.0.6",
+      "bento.b1": "Sohbet dolduğunda veya çöktüğünde hafıza kaybolur",
+      "bento.b2": "Kaynak diff'i kontrol etmeden “testler geçti” sözüne güvenir",
+      "bento.b3": "Daha küçük veya ucuz modele geçildiğinde bozulur",
+      "bento.b4": "Paralel düzenlemeler tek çalışma alanında çakışır",
+      "bento.a1": "Taşınabilir, diff alınabilir Git gerçeği (.project-brain/)",
+      "bento.a2": "Zorunlu hash'li check, evidence, review ve accept kapısı",
+      "bento.a3": "Zayıf modelin bile yürütebileceği çalıştırılabilir görevler",
+      "bento.a4": "Crash-safe SQLite WAL defteri + izole Git worktree'ler",
+      "bento.c2Title": "3. Kanıt zorunlu kapı (doğrulanmayana güvenme)",
+      "bento.c2Desc": "Özet bağlamanın sağlam kanıt ile sonradan değiştirilmiş dosyayı nasıl ayırdığını canlı test edin:",
+      "bento.pIntact": "Sağlam dosyalar (PASS CACHED)",
+      "bento.pTampered": "Doğrulanmamış düzenleme (DIRTY)",
+      "bento.c3Title": "5. İzole Git worktree'lerle paralel çalışma",
+      "bento.c3Desc": "PB runs eşzamanlı çalışanlara ayrı worktree'ler açarak çakışmasız paralel yazma ve tek yazarlı ff-only birleştirme sağlar.",
+      "bento.c4Title": "4. Crash sonrası kesintisiz devam (SQLite WAL)",
+      "bento.c4Desc": "Rezervasyonlar çökmeden sağ çıkar, belirsiz işler yeniden denenmeden okunur. QRP ve Baton Relay kota yenilenince devam eder.",
+      "bento.w1": "Atomik kayıt",
+      "bento.w2": "Checkpoint",
+      "bento.w3": "Oku ve sürdür",
+      "bento.c5Title": "9. Tek komutla durum özeti ve İlerleme Panosu",
+      "bento.c5Desc": "brain.py boot durum, odak, sıfır-token PROGRESS_BOARD ve sonraki adımı tek çıktıda verir — brief (≤4 KiB) ve watch ile birlikte.",
+      "bento.lm1": "Tam durum + PROGRESS_BOARD",
+      "bento.lm2": "Salt-okunur ≤4 KiB JSON",
+      "bento.lm3": "Tek satır <25 tahmini token",
+      "bento.c6Title": "6 & 7. Director profili (pb-director/1) + CAP kota yönlendirme",
+      "bento.c6Desc": "mixed / cap-* modlarında profile:\"director\" ve delegate --cli --model --effort kullanır. CLI Agent Pool izole çoklu hesapları ve 5s/haftalık kotaları izleyip dolu hesapları otomatik atlar.",
+      "bento.qSkip": "%7 · atlandı (<%10 tabanı)",
+      "bento.qRoute": "%78 · yönlendirildi (M/H işler)",
+      "bento.qFree": "ücretsiz · yönlendirildi (L işler)",
+      "bento.c7Title": "2, 8 & 10. Zayıf model planları, sıfır bağımlılık ve güvenli göç",
+      "bento.c7Desc": "Çalıştırılabilir spec'ler sayesinde güçlü modelin planını zayıf model tamamlar. Harici paket yoktur; brain.py init AGENTS.md'ye otomatik bağlanır, legacy / migrate ise .taskmaster, .planning ve eski Brain depolarını SHA-256 arşivle devralır.",
+      "bento.pm1T": "Çalıştırılabilir spec",
+      "bento.pm1D": "Kesin yol · adım · verify komutu",
+      "bento.pm2T": "Sıfır bağımlılık",
+      "bento.pm2D": "Stdlib Python · her ajan",
+      "bento.pm3T": "Güvenli göç",
+      "bento.pm3D": ".taskmaster · .planning · yedek",
+      "studio.title": "Gerçek dosyaları ve CLI çıktısını inceleyin",
+      "studio.sub": "Deterministik brain.py boot çıktısını, .project-brain/ dosya yapısını, Protokol-1 adımlarını ve 4 katmanlı döngüsüz mimariyi canlı gezin.",
       "studio.tabBoot": "Boot & Pano",
       "studio.tabFiles": ".project-brain/ Dosyaları",
       "studio.tabProto": "Protokol-1 Kanıt",
-      "studio.tabRelay": "CAP & Baton Relay",
+      "studio.tabArch": "4 Katmanlı Mimari",
       "studio.badge": "Etkileşimli önizleme",
       "studio.boardOn": "PB board: AÇIK",
       "studio.boardOff": "PB board: KAPALI",
       "studio.bootWhyTitle": "Neden sohbet geçmişinden üstündür?",
       "studio.bootPoint1": "<strong>Tam gereken dilim:</strong> <code>LOAD:</code> ajanı yalnızca aktif göreve ve <code>current.md</code> içindeki tam satır aralıklarına yönlendirir.",
-      "studio.bootPoint2": "<strong>Boşa test tekrarı yok:</strong> <code>TAKEOVER_CHECK: SKIP</code> önceki checkpoint'in sağlam olduğunu kanıtlar; ajan boşuna token harcamaz.",
-      "studio.bootPoint3": "<strong>Sıfır-token İlerleme Panosu:</strong> deterministik durum bloğu her sohbet ve CLI ajanında çalışır; <code>PB board off</code> ile istediğiniz an gizlenir.",
+      "studio.bootPoint2": "<strong>Boşa test tekrarı yok:</strong> <code>TAKEOVER_CHECK: SKIP</code> önceki commit'lerin sağlam olduğunu kanıtlar; boşa token yanmaz.",
+      "studio.bootPoint3": "<strong>Sıfır-token İlerleme Panosu:</strong> deterministik durum bloğu her sohbette çalışır; <code>PB board off</code> ile gizlenir.",
       "studio.bootPoint4": "<strong>Tek satırlık güvenli varsayılan:</strong> çekirdek sürüm kurulum yükü olmadan <code>native · parallel (auto) · QRP off · BRP off</code> ile başlar.",
       "files.roleCurrent": "Doğrulanmış mimari",
       "files.roleTarget": "Kullanıcı hedefi & kapsam",
@@ -493,29 +571,6 @@ PROGRESS_BOARD: [█████████░] 87% | EXECUTION | Tasks 13/15`
       "files.roleConstraints": "Sert kurallar",
       "files.roleAdr": "Mimari gerekçe",
       "files.roleConfig": "Test komutları & ayarlar",
-      "relay.lane1": "Yönetici (Lider Ajan)",
-      "relay.lane1Sub": "Hedef, görev kuyruğu, özetler, kabul ve insan Git commit'lerinden sorumlu",
-      "relay.lane2": "Yürütme Katmanı (Çekirdek veya İsteğe Bağlı CAP)",
-      "relay.coreDesc": "Sıfır harici bağımlılık · yerel alt ajanlar",
-      "relay.capDesc": "Codex, Claude, OpenCode, Qwen, Kimi, Ollama · canlı kotalar",
-      "relay.title": "Yalnızca ihtiyaç duyduğunuzda ölçekleyin",
-      "relay.p1": "<strong>İzole worktree'ler:</strong> <code>PB runs</code> çalışanlara ayrı Git worktree'leri verir ve bağımsız doğrulamadan sonra tek yazarlı ff-only birleştirme yapar.",
-      "relay.p2": "<strong>Kota Kurtarma (QRP):</strong> yönetici kotası eşiğe gelmeden checkpoint alır ve doğrulanmış aynı-sohbet uyandırma niyeti hazırlar.",
-      "relay.p3": "<strong>Baton Relay (BRP):</strong> tek kullanımlık hash'li baton jetonlarıyla yöneticiyi birden fazla CAP hesabı arasında devreder; asla iki eşzamanlı yönetici oluşmaz.",
-      "relay.link": "CLI Agent Pool sitesini incele →",
-      "story.title": "Gerçek çok oturumlu projelerde süreç nasıl akar?",
-      "story.sub": "Projeyi hangi model başlatmış ya da son sohbet neden kapanmış olursa olsun, bayrağı depo taşır.",
-      "story.s1Phase": "Oturum 1 · Güçlü model",
-      "story.s1Title": "Kuruluş ve kilitli plan",
-      "story.s1Desc": "Kod tabanını bir kez haritalar, hedefinizi netleştiren soruları sorar, kısıtları ve ADR'leri kaydeder, .project-brain/ içine çalıştırılabilir görev yol haritası yazar.",
-      "story.s2Phase": "Oturum 2 · Kota dolumu veya çökme",
-      "story.s2Title": "Doğrulanmış yürütme",
-      "story.s2Desc": "Her görevi puanlar, ProcessTree içinde kabuksuz doğrulama çalıştırır, orta/yüksek riskte bağımsız inceleme ister ve kendi insan Git kimliğinizle commit atar.",
-      "story.s3Phase": "Oturum 3 · Herhangi bir model veya araç",
-      "story.s3Title": "Sıfır geçmişle soğuk devralma",
-      "story.s3Desc": "Yeni sohbet açıp “devam et” veya “continue” deyin. Gelen ajan boot çalıştırır, sağlam kanıtları PASS CACHED ile atlar ve kuyruğu tamamlar.",
-      "arch.title": "Döngüsüz 4 katmanlı mimari, sıfır bağımlılık",
-      "arch.sub": "skills/project-brain/scripts/ altındaki 20 modülün tamamı kesinlikle döngüsüzdür, Python 3.8+ AST doğrulamalıdır ve yalnızca standart kütüphaneyi kullanır.",
       "arch.l4Name": "Giriş ve Göç Katmanı",
       "arch.l4Desc": "Tekleşik CLI giriş noktası, ham yedekli eski şema ≤3 / PROJECT_BRAIN.md göçü ve harici takipçi devralma (.taskmaster, .planning).",
       "arch.l3Name": "Orkestrasyon ve Kurtarma Katmanı",
@@ -524,19 +579,8 @@ PROGRESS_BOARD: [█████████░] 87% | EXECUTION | Tasks 13/15`
       "arch.l2Desc": "Protokol-1 kaynak/girdi/niyet özetleri, ProcessTree doğrulama yürütücüsü, UI Üçlüsü & bağımsız inceleme kapıları, minimal LOAD paketleri ve ≤4 KiB brief.",
       "arch.l1Name": "Sıfır-İçe-Aktarım Temel Katmanı",
       "arch.l1Desc": "Çökmeye dayanıklı atomik yazım (fsync + Windows yeniden deneme), yeniden girilebilir OS kilitleri, deterministik karmaşıklık puanlama (0..100), gizli veri maskeleme ve ProcessTree sınırlaması.",
-      "arch.whyTitle": "Neleri dramatik biçimde kolaylaştırır?",
-      "arch.b1Title": "Projeyi her oturumda baştan anlatmak biter",
-      "arch.b1Desc": "current.md her kritik dosya yolunu ve rolünü haritalar; boot yalnızca aktif görevi ve o an gereken satır aralıklarını yükler.",
-      "arch.b2Title": "Küçük modeller bile güvenle iş bitirir",
-      "arch.b2Desc": "Görevler tam dosya alanlarını, numaralı adımları, kabul kriterlerini ve doğrulama komutlarını içerdiği için güçlü modelin planını hızlı bir L-seviye model bitirebilir.",
-      "arch.b3Title": "Kanıt önbelleklenir, asla uydurulmaz",
-      "arch.b3Desc": "Değişmeyen kaynak ve girdiler PASS CACHED makbuzlarını yeniden kullanır; tek bir satır değişirse eski kanıt anında geçersiz olur.",
-      "arch.b4Title": "Her sohbette anlık durum görünürlüğü",
-      "arch.b4Desc": "Varsayılan açık PROGRESS_BOARD (İlerleme Panosu), yüzdeyi, fazı, kriter onaylarını ve aktif çalışanları sıfır ekstra model token'ıyla gösterir.",
-      "arch.b5Title": "Mevcut planlayıcılardan güvenli geçiş",
-      "arch.b5Desc": "Eski PROJECT_BRAIN.md, .taskmaster veya .planning dosyalarını temizlemeden önce proje dışı SHA-256 doğrulamalı arşivle güvenle devralır.",
-      "modes.title": "Hafif başlayın. Güç özelliklerini yalnız gerektiğinde açın.",
-      "modes.sub": "Sürüm 4.0, bağımsız Çekirdek ürün ile isteğe bağlı orkestrasyon arasında net bir sınır çizer.",
+      "modes.title": "Hafif başlayın. Güç orkestrasyonunu yalnız gerektiğinde açın.",
+      "modes.sub": "Sürüm 4.0, bağımsız Çekirdek ürün ile isteğe bağlı çoklu-CLI orkestrasyonu arasında net bir sınır çizer.",
       "modes.coreTitle": "Bağımsız Çekirdek (Core)",
       "modes.corePill": "Varsayılan · Sıfır harici araç",
       "modes.coreLead": "Yalnızca Git ve Python 3.8+ ile tüm kodlama ajanlarında kutudan çıktığı gibi çalışır.",
@@ -554,6 +598,8 @@ PROGRESS_BOARD: [█████████░] 87% | EXECUTION | Tasks 13/15`
       "bench.title": "Ölçülmüş 2 oturumlu soğuk devralma A/B testi",
       "bench.sub": "Orta aşamada commit edilmeden kesilen 3 özellikli özdeş depolarda sıfır geçmişle soğuk devralma ölçümü (gerçek OpenCode oturum sayaçları: opencode/deepseek-v4.1-flash-free).",
       "bench.passBadge": "%100 gizli kabul testi başarısı",
+      "bench.bar1": "Soğuk Devralma Toplam Bağlam Token'ı",
+      "bench.bar2": "Soğuk Devralma Araç Çağrısı",
       "bench.thPhase": "Oturum aşaması",
       "bench.thControl": "Project Brain olmadan",
       "bench.thPb": "Project Brain 4.0.x ile",
@@ -611,7 +657,68 @@ PROGRESS_BOARD: [█████████░] 87% | EXECUTION | Tasks 13/15`
   let currentLang = "en";
   let currentFile = "current";
   let currentProto = "score";
+  let currentTopo = "parallel";
+  let currentProof = "intact";
   let boardVisible = true;
+
+  function renderMarquee() {
+    const strip = document.getElementById("ecosystemStrip");
+    if (!strip) return;
+    strip.innerHTML = MARQUEE_ITEMS.map((name) =>
+      `<span class="eco-chip"><span class="eco-dot" aria-hidden="true"></span>${name}</span>`
+    ).join("");
+  }
+
+  function renderTopo(key) {
+    const sc = TOPO_SCENARIOS[key];
+    if (!sc) return;
+    currentTopo = key;
+    const canvas = document.getElementById("topoCanvas");
+    if (canvas) canvas.setAttribute("data-scenario", key);
+
+    document.querySelectorAll(".topo-path").forEach((path) => {
+      const edge = path.getAttribute("data-edge");
+      path.classList.remove("active", "warn", "amber");
+      if (sc.warnEdges.includes(edge)) path.classList.add("warn");
+      else if (sc.amberEdges.includes(edge)) path.classList.add("amber");
+      else if (sc.activeEdges.includes(edge)) path.classList.add("active");
+    });
+
+    document.querySelectorAll(".topo-node").forEach((node) => {
+      const id = node.getAttribute("data-node");
+      node.classList.remove("active", "amber", "blocked", "dim");
+      if (sc.blockedNodes.includes(id)) node.classList.add("blocked");
+      else if (sc.amberNodes.includes(id)) node.classList.add("amber");
+      else if (sc.activeNodes.includes(id)) node.classList.add("active");
+      else node.classList.add("dim");
+    });
+
+    const gateMap = { gateLedger: sc.gates.ledger, gateDigest: sc.gates.digest, gateReview: sc.gates.review };
+    Object.entries(gateMap).forEach(([id, cls]) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove("lit", "warn", "amber");
+      if (cls) el.classList.add(cls);
+    });
+
+    const pill = document.getElementById("topoStatusPill");
+    const summary = document.getElementById("topoOutputSummary");
+    const code = document.getElementById("topoOutputCode");
+    if (pill) {
+      pill.className = "topo-status-pill" + (sc.pillClass ? " " + sc.pillClass : "");
+      pill.textContent = sc.pill[currentLang] || sc.pill.en;
+    }
+    if (summary) summary.textContent = sc.summary[currentLang] || sc.summary.en;
+    if (code) code.textContent = sc.code;
+  }
+
+  function renderProof(stateKey) {
+    const entry = PROOF_STATES[stateKey];
+    if (!entry) return;
+    currentProof = stateKey;
+    const screen = document.getElementById("proofScreen");
+    if (screen) screen.innerHTML = `<pre style="margin:0;white-space:pre-wrap"><code>${entry[currentLang] || entry.en}</code></pre>`;
+  }
 
   function applyLang(lang) {
     currentLang = lang === "tr" ? "tr" : "en";
@@ -636,6 +743,8 @@ PROGRESS_BOARD: [█████████░] 87% | EXECUTION | Tasks 13/15`
     updateBoardToggleLabel();
     renderFile(currentFile);
     renderProto(currentProto);
+    renderTopo(currentTopo);
+    renderProof(currentProof);
 
     try { localStorage.setItem("pb-lang", currentLang); } catch (_) {}
   }
@@ -644,7 +753,7 @@ PROGRESS_BOARD: [█████████░] 87% | EXECUTION | Tasks 13/15`
     const resolved = theme === "light" ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", resolved);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute("content", resolved === "light" ? "#f4f7fb" : "#0a0f1a");
+    if (metaTheme) metaTheme.setAttribute("content", resolved === "light" ? "#f4f7fb" : "#080d17");
     try { localStorage.setItem("pb-theme", resolved); } catch (_) {}
   }
 
@@ -697,7 +806,7 @@ PROGRESS_BOARD: [█████████░] 87% | EXECUTION | Tasks 13/15`
         onSelect(tab);
       });
       tab.addEventListener("keydown", (ev) => {
-        if (ev.key !== "ArrowRight" && ev.key !== "ArrowLeft" && ev.key !== "ArrowDown" && ev.key !== "ArrowUp") return;
+        if (!["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"].includes(ev.key)) return;
         ev.preventDefault();
         const dir = ev.key === "ArrowRight" || ev.key === "ArrowDown" ? 1 : -1;
         const next = tabs[(idx + dir + tabs.length) % tabs.length];
@@ -705,6 +814,18 @@ PROGRESS_BOARD: [█████████░] 87% | EXECUTION | Tasks 13/15`
         next.click();
       });
     });
+  }
+
+  function initScrollProgress() {
+    const bar = document.getElementById("scrollProgress");
+    if (!bar) return;
+    const update = () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = h > 0 ? Math.min(100, Math.max(0, (window.scrollY / h) * 100)) : 0;
+      bar.style.width = pct.toFixed(1) + "%";
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    update();
   }
 
   function initCopyButtons() {
@@ -720,14 +841,15 @@ PROGRESS_BOARD: [█████████░] 87% | EXECUTION | Tasks 13/15`
         } catch (_) {
           btn.textContent = "Ctrl+C";
         }
-        window.setTimeout(() => {
-          btn.textContent = I18N[currentLang].copy;
-        }, 1600);
+        window.setTimeout(() => { btn.textContent = I18N[currentLang].copy; }, 1600);
       });
     });
   }
 
   function init() {
+    renderMarquee();
+    initScrollProgress();
+
     let savedTheme = null;
     let savedLang = null;
     try {
@@ -749,9 +871,7 @@ PROGRESS_BOARD: [█████████░] 87% | EXECUTION | Tasks 13/15`
 
     const langBtn = document.getElementById("langToggle");
     if (langBtn) {
-      langBtn.addEventListener("click", () => {
-        applyLang(currentLang === "en" ? "tr" : "en");
-      });
+      langBtn.addEventListener("click", () => applyLang(currentLang === "en" ? "tr" : "en"));
     }
 
     initTabs("heroAgentTabs", ".qi-tab", (tab) => {
@@ -759,6 +879,8 @@ PROGRESS_BOARD: [█████████░] 87% | EXECUTION | Tasks 13/15`
       const cmdEl = document.getElementById("heroInstallCmd");
       if (cmdEl && INSTALL_CMDS[agent]) cmdEl.textContent = INSTALL_CMDS[agent];
     });
+
+    initTabs("topoModeBtns", ".topo-btn", (tab) => renderTopo(tab.getAttribute("data-topo")));
 
     initTabs("studioTabs", ".studio-tab", (tab) => {
       const view = tab.getAttribute("data-view");
@@ -769,9 +891,19 @@ PROGRESS_BOARD: [█████████░] 87% | EXECUTION | Tasks 13/15`
       });
     });
 
-    initTabs("fileTreeTabs", ".tree-item", (tab) => {
-      renderFile(tab.getAttribute("data-file"));
-    });
+    initTabs("fileTreeTabs", ".tree-item", (tab) => renderFile(tab.getAttribute("data-file")));
+
+    const proofWrap = document.getElementById("proofTesterBtns");
+    if (proofWrap) {
+      const pBtns = Array.from(proofWrap.querySelectorAll(".proof-btn"));
+      pBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          pBtns.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderProof(btn.getAttribute("data-proof"));
+        });
+      });
+    }
 
     const protoBtns = Array.from(document.querySelectorAll(".proto-node"));
     protoBtns.forEach((btn) => {
