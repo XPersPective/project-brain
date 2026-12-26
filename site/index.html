@@ -32,6 +32,7 @@
 
       <nav class="site-nav" aria-label="Primary">
         <a href="#studio" data-i18n="nav.studio">Live Preview</a>
+        <a href="#capabilities" data-i18n="nav.caps">10 Capabilities</a>
         <a href="#architecture" data-i18n="nav.arch">Architecture</a>
         <a href="#modes" data-i18n="nav.modes">Core vs Power</a>
         <a href="#pool" data-i18n="nav.pool">CLI Agent Pool</a>
@@ -66,9 +67,9 @@
         <div class="hero-copy">
           <h1 data-i18n-html="hero.title">One Git memory. Every coding agent. <span class="accent">Verified handoffs.</span></h1>
           <p class="lead" data-i18n-html="hero.lead">
-            Long projects outlive chat sessions: context fills up, rate limits hit, sessions crash, or you switch models.
-            Project Brain stores your <strong>Goal, verified architecture, executable task specs, and test proof inside Git</strong> —
-            so Claude, Codex, Antigravity, OpenCode, or a smaller local model picks up right where the last one stopped, with zero chat history.
+            <strong>Project Brain is a Git-native, proof-mandatory, crash-resilient project memory and planning protocol for coding agents</strong> —
+            any agent (strong or small) picks up your project right where the last one stopped, with zero chat history.
+            Plans, verified architecture, isolated parallel worktree runs, and digest-bound evidence live in Git.
           </p>
 
           <div class="hero-actions">
@@ -327,6 +328,169 @@
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 Signature Capabilities & Differentiator Matrix -->
+    <section id="capabilities" class="section capabilities-section">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 data-i18n="caps.title">10 capabilities built for real multi-agent engineering</h2>
+          <p class="section-sub" data-i18n="caps.sub">Every piece is engineered to eliminate chat-history fragility: repo-native memory, smaller-model executability, mandatory proof, isolated parallel worktrees, and quota-aware multi-CLI delegation.</p>
+        </div>
+
+        <div class="cap-pillars">
+          <!-- Pillar 1: Memory & Proof -->
+          <div class="cap-group">
+            <div class="cap-group-head">
+              <h3 data-i18n="caps.g1Title">Git-native memory &amp; proof-mandatory protocol</h3>
+              <span class="pill pill-core" data-i18n="caps.g1Pill">Zero chat history</span>
+            </div>
+            <div class="cap-rows">
+              <article class="cap-row">
+                <div class="cap-row-top">
+                  <strong data-i18n="caps.c1Title">Git-native project memory</strong>
+                  <code>.project-brain/ + Git trailers</code>
+                </div>
+                <p data-i18n="caps.c1Desc">Architecture, goals, tasks, constraints, ADRs, and verify config live inside the repository. Git commits mark checkpoints and bodies carry evidence — any agent resumes cold without chat history.</p>
+              </article>
+              <article class="cap-row">
+                <div class="cap-row-top">
+                  <strong data-i18n="caps.c2Title">“The plan is the product” — smaller models execute</strong>
+                  <code>tasks/PB-*.md</code>
+                </div>
+                <p data-i18n="caps.c2Desc">Tasks specify exact file paths, numbered steps, checkable acceptance criteria, and verify commands so even a weaker model with zero history executes accurately when you switch models.</p>
+              </article>
+              <article class="cap-row">
+                <div class="cap-row-top">
+                  <strong data-i18n="caps.c3Title">Trust nothing unverified</strong>
+                  <code>evidence · review · accept</code>
+                </div>
+                <p data-i18n="caps.c3Desc">Every agent verifies inherited state and repairs plans only with ADR-recorded evidence. Hash-bound evidence, PASS/BLOCKED review verdicts, and accept gates reject unverified claims.</p>
+              </article>
+              <article class="cap-row">
+                <div class="cap-row-top">
+                  <strong data-i18n="caps.c9Title">One-command status &amp; ultra-light views</strong>
+                  <code>boot · brief · watch</code>
+                </div>
+                <p data-i18n="caps.c9Desc">brain.py boot prints state, target, focus, zero-token PROGRESS_BOARD, and next step in one call — paired with ≤4 KiB JSON brief and &lt;25-token 1-line watch.</p>
+              </article>
+            </div>
+          </div>
+
+          <!-- Pillar 2: Parallel Worktrees & Crash Resilience -->
+          <div class="cap-group cap-group-featured">
+            <div class="cap-group-head">
+              <h3 data-i18n="caps.g2Title">Parallel isolated worktrees &amp; crash-safe orchestration</h3>
+              <span class="pill pill-power" data-i18n="caps.g2Pill">SQLite WAL + Git Worktrees</span>
+            </div>
+            <div class="cap-rows">
+              <article class="cap-row">
+                <div class="cap-row-top">
+                  <strong data-i18n="caps.c5Title">Parallel tasks in isolated Git worktrees</strong>
+                  <code>WORK: parallel | max_parallel=4</code>
+                </div>
+                <p data-i18n="caps.c5Desc">brain.py runs plan|prepare|submit|observe|wait|verify|integrate|cancel|cleanup executes concurrent tasks inside isolated Git worktrees for conflict-free writing and single-writer ff-only merges.</p>
+              </article>
+              <article class="cap-row">
+                <div class="cap-row-top">
+                  <strong data-i18n="caps.c4Title">Crash-safe resume &amp; quota continuation</strong>
+                  <code>runs.sqlite3 · QRP · BRP</code>
+                </div>
+                <p data-i18n="caps.c4Desc">Transactional SQLite WAL run ledger survives crashes and reads back uncertain jobs before retrying. boot reports STATE: RESUME and unfinished runs, while QRP and Baton Relay checkpoint and resume across quota resets.</p>
+              </article>
+              <article class="cap-row">
+                <div class="cap-row-top">
+                  <strong data-i18n="caps.c6Title">Director profile + multi-CLI delegation</strong>
+                  <code>pb-director/1 · delegate --cli</code>
+                </div>
+                <p data-i18n="caps.c6Desc">Runs profile:"director", kind:"write", mode:"execute" with delegate &lt;task&gt; --cli --model --effort low|medium|high across mixed / cap-* modes via CLI Agent Pool capability negotiation.</p>
+              </article>
+            </div>
+          </div>
+
+          <!-- Pillar 3: Quota Routing, Zero Deps & Migration -->
+          <div class="cap-group">
+            <div class="cap-group-head">
+              <h3 data-i18n="caps.g3Title">Quota-aware pooling, zero deps &amp; safe adoption</h3>
+              <span class="pill pill-amber" data-i18n="caps.g3Pill">Any agent · Any repo</span>
+            </div>
+            <div class="cap-rows">
+              <article class="cap-row">
+                <div class="cap-row-top">
+                  <strong data-i18n="caps.c7Title">Quota &amp; multi-account aware routing (CAP)</strong>
+                  <code>5h / 7d live quotas</code>
+                </div>
+                <p data-i18n="caps.c7Desc">External CLI discovery, isolated per-email accounts, and live 5h/weekly quota tracking stay in CLI Agent Pool — when a route nears its limit, new work shifts to an available pool alternative automatically.</p>
+              </article>
+              <article class="cap-row">
+                <div class="cap-row-top">
+                  <strong data-i18n="caps.c8Title">Zero dependencies, every coding agent</strong>
+                  <code>Git + Python 3.8+ stdlib</code>
+                </div>
+                <p data-i18n="caps.c8Desc">Works with Claude Code, Codex, Antigravity, OpenCode, and any Agent Skills tool via plugin marketplace or npx skills add. brain.py init appends an auto-load pointer to AGENTS.md.</p>
+              </article>
+              <article class="cap-row">
+                <div class="cap-row-top">
+                  <strong data-i18n="caps.c10Title">Legacy &amp; foreign tracker migration</strong>
+                  <code>legacy · migrate --apply</code>
+                </div>
+                <p data-i18n="caps.c10Desc">Detects and adopts .taskmaster and .planning systems (requiring a reviewed destination or drop reason plus verified outside-project archive), and upgrades older Brain schemas with untouched raw backups.</p>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <!-- Why Project Brain vs Chat-History Alternatives -->
+        <div class="diff-panel">
+          <div class="diff-head">
+            <h3 data-i18n="diff.title">How Project Brain stands apart from chat-history memory</h3>
+            <p class="muted-sm" data-i18n="diff.sub">Six structural differences that keep multi-session software delivery predictable.</p>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col" data-i18n="diff.thDim">Dimension</th>
+                  <th scope="col" data-i18n="diff.thOld">Chat-history / ad-hoc agents</th>
+                  <th scope="col" data-i18n="diff.thPb">Project Brain 4.0.6</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-i18n="diff.r1Dim">Memory location</td>
+                  <td data-i18n="diff.r1Old">Locked inside one chat thread or vendor cloud</td>
+                  <td class="delta-good" data-i18n="diff.r1Pb">Git repo state — portable, diffable, auditable across every vendor</td>
+                </tr>
+                <tr>
+                  <td data-i18n="diff.r2Dim">Verification</td>
+                  <td data-i18n="diff.r2Old">Trusts “tests look good” from chat text</td>
+                  <td class="delta-good" data-i18n="diff.r2Pb">Mandatory hash-bound evidence + PASS/BLOCKED review verdict</td>
+                </tr>
+                <tr>
+                  <td data-i18n="diff.r3Dim">Model switching</td>
+                  <td data-i18n="diff.r3Old">Needs a flagship model with full session context</td>
+                  <td class="delta-good" data-i18n="diff.r3Pb">Executable specs written so even weaker models finish reliably</td>
+                </tr>
+                <tr>
+                  <td data-i18n="diff.r4Dim">Parallel &amp; crash safety</td>
+                  <td data-i18n="diff.r4Old">Single checkout conflicts; crashes lose in-flight state</td>
+                  <td class="delta-good" data-i18n="diff.r4Pb">Crash-safe SQLite WAL ledger + isolated parallel Git worktrees</td>
+                </tr>
+                <tr>
+                  <td data-i18n="diff.r5Dim">Quota &amp; accounts</td>
+                  <td data-i18n="diff.r5Old">Hard stops on 5h/weekly rate limits</td>
+                  <td class="delta-good" data-i18n="diff.r5Pb">CAP quota/account-aware routing + QRP &amp; Baton Relay circulation</td>
+                </tr>
+                <tr>
+                  <td data-i18n="diff.r6Dim">Dependencies</td>
+                  <td data-i18n="diff.r6Old">Vector databases, plugins, API keys, or cloud lock-in</td>
+                  <td class="delta-good" data-i18n="diff.r6Pb">Zero dependencies — Git + Python 3.8+ stdlib, works with any agent</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </div>

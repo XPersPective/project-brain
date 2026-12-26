@@ -2,8 +2,7 @@
 
 Current release: **4.0.6** — [Website](https://xperspective.github.io/project-brain/) · [Changelog](CHANGELOG.md) · [Privacy & Security](PRIVACY.md) · [CLI Agent Pool](https://xperspective.github.io/cli-agent-pool/) ([GitHub](https://github.com/XPersPective/cli-agent-pool))
 
-**Git-native project memory, executable task specs, and source-bound verification for coding agents.**
-Any coding agent — Claude Code, Codex, Antigravity, OpenCode, Gemini, or another — can pick up a repository with **zero chat history**, see the verified architecture and exact progress, reuse intact test/review proof, and continue safely without re-explaining the project.
+> **Project Brain is a Git-native, proof-mandatory, crash-resilient project memory and planning protocol for coding agents — any agent (strong or small) can pick up a repository right where the last one stopped, with zero chat history.**
 
 ```text
 Session 1 (strong model)          Session 2 (limit / crash)          Session 3 (any model or vendor)
@@ -13,15 +12,33 @@ writes Goal, Target & Plan        commits each verified step         boots from 
 
 ---
 
-## Why Project Brain?
+## What Makes Project Brain Different
 
-Long software projects outlive single chat sessions. Context windows fill up, rate limits hit mid-feature, sessions crash, or you switch from Claude to Codex to a smaller local model. Without durable repository memory, every new session burns tokens rediscovering the codebase, re-running already passing tests, or drifting away from the original goal.
+Most agent memory tools depend on **chat history**, proprietary cloud memory, or trusting whatever an LLM claims it tested. Project Brain replaces fragile session state with a portable, auditable Git protocol:
 
-Project Brain solves this with **three strict principles**:
+| Typical Chat-History Workflow | Project Brain 4.0.6 |
+|---|---|
+| Memory trapped in one vendor's chat thread | **Git-native repo state** (`.project-brain/` + commit checkpoints) — portable and auditable |
+| "The agent said tests passed" | **Proof-mandatory protocol** — hash-bound `check`, `evidence`, independent `review` (`PASS`/`BLOCKED`), and `accept` |
+| Breaks when you drop from a flagship to a cheaper model | **"The plan is the product"** — numbered steps, exact paths, acceptance criteria & verify commands executable even by smaller models |
+| Crash or parallel edits corrupt working tree | **Crash-safe SQLite WAL run ledger + isolated Git worktrees** (`WORK: parallel \| max_parallel=4`) with single-writer ff-only integration |
+| Rate limits stall the session | **Quota & multi-account aware routing** via [CLI Agent Pool](https://xperspective.github.io/cli-agent-pool/) (`5h`/`7d` windows, QRP, Baton Relay) |
+| Extra SaaS, vector DBs, or daemon lock-in | **Zero external dependencies** — Git + Python 3.8+ stdlib only, works with every coding agent |
 
-1. **State lives in Git, never only in chat.** Goals, verified architecture, task specs, constraints, and architecture decision records (ADRs) live in `.project-brain/`. Commit trailers mark checkpoints and bodies carry verification evidence.
-2. **The plan is an executable contract.** Every task (`PB-001`, `PB-002`, ...) specifies exact file `Areas`, verification `Inputs`, numbered steps, acceptance criteria, and shell-free `Verify` commands so even a smaller model with zero chat history can execute accurately.
-3. **Trust nothing unverified — and never re-run intact proof.** Protocol 1 binds checks and reviews to cryptographic digests of source files, inputs, intent, and local environment. Changed files invalidate stale proof; intact proof is reused (`PASS CACHED`) instead of wasted.
+---
+
+## 10 Core Capabilities
+
+1. **Git-native project memory (zero chat history):** State lives in `.project-brain/` (`current.md`, `target.md`, `tasks/PB-*.md`, `constraints.md`, `decisions/` ADRs, `config.yaml`). Git commits mark checkpoints and commit bodies carry verification evidence.
+2. **“The plan is the product” — executable even by weaker models:** Every task defines exact file `Areas`, verification `Inputs`, numbered steps, checkable acceptance criteria, and shell-free `Verify` commands so a smaller model with zero history executes cleanly across model switches.
+3. **Proof-mandatory verification (trust nothing unverified):** Every agent verifies inherited state and repairs plans only with evidence recorded in ADRs. Digest-bound `check`, `evidence`, `review` (`PASS`/`BLOCKED`), and `accept` refuse forged or stale completion and reuse intact proof (`PASS CACHED`).
+4. **Crash-safe resume (SQLite WAL run ledger):** Opt-in durable orchestration (`PB runs`) persists reservations across crashes; uncertain jobs are read back before retrying. `boot` surfaces `STATE: RESUME` and `unfinished runs`, while **QRP** and **Baton Relay (BRP)** checkpoint before quota exhaustion and resume cleanly.
+5. **Parallel task execution in isolated Git worktrees:** `brain.py runs plan|prepare|submit|observe|wait|verify|integrate|cancel|cleanup` runs parallel tasks (`WORK: parallel | max_parallel=4`) in isolated Git worktrees for conflict-free concurrent writing, followed by independent verification and fast-forward-only integration.
+6. **Director profile + multi-CLI delegation (`pb-director/1`):** Uses `profile:"director"`, `kind:"write"`, `mode:"execute"`, and `delegate <task> --cli <cli> --model <alias> --effort low|medium|high` across `mixed` / `cap-*` modes via CLI Agent Pool, negotiating capabilities via `pool_capabilities`.
+7. **Quota & multi-account aware routing (CAP integration):** External CLI discovery, isolated per-email accounts, live 5-hour/weekly quota tracking, and execution live exclusively in [CLI Agent Pool](https://xperspective.github.io/cli-agent-pool/) — when one route hits quota, new work routes to an available pool alternative with zero silent paid fallback.
+8. **Zero external dependencies + works with every coding agent:** Requires only **Git + Python 3.8+ (stdlib)**. Installs via Claude Code / Codex plugin marketplaces or `npx skills add`; `brain.py init` appends a compact pointer to `AGENTS.md` so Claude Code, Codex, Antigravity, OpenCode, Gemini, and any Agent Skills tool auto-load it.
+9. **One-command complete status (`brain.py boot`):** Computes state, target, plan, focus task, zero-token `PROGRESS_BOARD` (`[████████░░] 80% | EXECUTION | Tasks 12/15`), minimal `LOAD` slices, and next action in one output — alongside ultra-light `brief` (≤4 KiB JSON) and `watch` (<25 tokens 1-liner).
+10. **Legacy & foreign tracker migration:** `legacy` detects and adopts `.taskmaster` and `.planning` systems (every source file gets a reviewed destination or drop reason plus a SHA-256 verified outside-project archive before cleanup), while `migrate` upgrades older Brain schemas (`≤3` / `PROJECT_BRAIN.md`) with untouched raw backups.
 
 ---
 
