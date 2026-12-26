@@ -26,7 +26,7 @@ jobs:
       - name: Assemble static site
         run: |
           mkdir -p _site/assets
-          cp site/index.html site/style.css _site/
+          cp -r site/. _site/
           cp assets/icon.png assets/logo.png _site/assets/
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5

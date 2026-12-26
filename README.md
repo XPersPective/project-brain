@@ -1,51 +1,60 @@
 # Project Brain
 
-Current release: **4.0.6** — [website](https://xperspective.github.io/project-brain/) · [changelog](CHANGELOG.md) · [CLI Agent Pool](https://github.com/XPersPective/cli-agent-pool).
+Current release: **4.0.6** — [Website](https://xperspective.github.io/project-brain/) · [Changelog](CHANGELOG.md) · [Privacy & Security](PRIVACY.md) · [CLI Agent Pool](https://xperspective.github.io/cli-agent-pool/) ([GitHub](https://github.com/XPersPective/cli-agent-pool))
 
-**Git-native project memory and planning for coding agents.** Any agent — Claude, Codex, Antigravity, OpenCode or
-another — can recover a project's recorded goal, architecture and task plan from the repository.
-The protocol is designed for different model sizes; reliable execution still depends on the agent
-following it and verifying the evidence. No chat history is required for the recorded state.
+**Git-native project memory, executable task specs, and source-bound verification for coding agents.**
+Any coding agent — Claude Code, Codex, Antigravity, OpenCode, Gemini, or another — can pick up a repository with **zero chat history**, see the verified architecture and exact progress, reuse intact test/review proof, and continue safely without re-explaining the project.
 
 ```text
-session 1 (strong model)          session 2 (token limit hit)        session 3 (small model)
-genesis: map, interview user  ->  executes PB-003..PB-005       ->   "continue": boot, PB-006, ...
-writes target + task plan         commits each verified step         repairs plan with evidence
+Session 1 (strong model)          Session 2 (limit / crash)          Session 3 (any model or vendor)
+Genesis: maps repo, interviews -> Executes PB-003..PB-005         -> "continue" / "devam et"
+writes Goal, Target & Plan        commits each verified step         boots from Git, resumes PB-006
 ```
 
-## Why
+---
 
-4.0.0 separates standalone core Project Brain (`solo` or host `native`, zero external
-dependencies, single-line safe setup) from opt-in power features: [CLI Agent Pool](skills/project-brain/POOL.md)
-(external CLI discovery/auth/quotas), [durable orchestration](skills/project-brain/ORCHESTRATION.md)
-(SQLite WAL run ledger and isolated worktrees), [QRP](skills/project-brain/RECOVERY.md), and
-[Baton Relay](skills/project-brain/RELAY.md). Native execution requires a host bridge; real
-billed-token savings depend on provider counters.
+## Why Project Brain?
 
-Long projects outlive sessions: tokens run out, sessions crash, you switch models or vendors. Project
-Brain keeps the state where every agent can read it — in the repository — and holds every agent to one
-protocol:
+Long software projects outlive single chat sessions. Context windows fill up, rate limits hit mid-feature, sessions crash, or you switch from Claude to Codex to a smaller local model. Without durable repository memory, every new session burns tokens rediscovering the codebase, re-running already passing tests, or drifting away from the original goal.
 
-1. **State lives in files and commits, never only in chat.**
-2. **The plan is the product.** Tasks are written so a weaker model with zero chat history can execute
-   them: numbered steps with exact paths, checkable acceptance criteria, verify commands.
-3. **Trust nothing unverified.** Each agent checks what it inherits and repairs the plan only with
-   evidence, recorded in an ADR.
+Project Brain solves this with **three strict principles**:
 
-## How it works
+1. **State lives in Git, never only in chat.** Goals, verified architecture, task specs, constraints, and architecture decision records (ADRs) live in `.project-brain/`. Commit trailers mark checkpoints and bodies carry verification evidence.
+2. **The plan is an executable contract.** Every task (`PB-001`, `PB-002`, ...) specifies exact file `Areas`, verification `Inputs`, numbered steps, acceptance criteria, and shell-free `Verify` commands so even a smaller model with zero chat history can execute accurately.
+3. **Trust nothing unverified — and never re-run intact proof.** Protocol 1 binds checks and reviews to cryptographic digests of source files, inputs, intent, and local environment. Changed files invalidate stale proof; intact proof is reused (`PASS CACHED`) instead of wasted.
+
+---
+
+## Core vs. Opt-in Power Architecture
+
+Version 4.0 cleanly separates a **zero-dependency standalone core** from **opt-in power orchestration**, running on an acyclic 20-module Python 3.8+ standard-library runtime (zero pip packages, zero background daemon required for core use).
+
+| Layer | Mode / Feature | What it gives you | External deps |
+|---|---|---|---|
+| **Core (Default)** | `solo` · `native` (host agents) | Git-native `.project-brain/` memory, 1-line safe session setup (`native · parallel (auto) · QRP off · BRP off`), deterministic complexity scoring (`L/M/H`), Protocol-1 proof & independent review, and default-on zero-token **Progress Board (`PB board`)**. | **None** (Git + Python 3.8+ stdlib) |
+| **Power (Opt-in)** | **[CLI Agent Pool (CAP)](https://xperspective.github.io/cli-agent-pool/)** (`mixed`, `cap-category`, `cap-catalog`, `cap-pinned`) | Route tasks across your local AI CLIs (Codex, Claude Code, OpenCode, ZCode, Qwen, MiniMax, Kimi, Ollama, LM Studio, etc.) with live quota floors and zero credential copying. | Companion [cli-agent-pool](https://github.com/XPersPective/cli-agent-pool) |
+| **Power (Opt-in)** | **Durable Orchestration (`PB runs`)** | Transactional SQLite WAL run ledger, isolated Git worktrees, worker commit snapshots, independent candidate verification, and fast-forward-only single-writer integration. | Optional CAP or host native bridge |
+| **Power (Opt-in)** | **Quota Recovery (`QRP`) & Baton Relay (`BRP`)** | Checkpoint before quota exhaustion (`QRP`) or circulate director ownership cleanly across multiple CAP accounts (`BRP`) with one-time hashed baton tokens and automatic failover. | Host wake / CAP `pb-director/1` |
+
+---
+
+## How It Works
+
+### 1. Repository Memory Layout
 
 ```text
 .project-brain/
-├── current.md       where are we?      verified architecture + Map (path -> role)
-├── target.md        where are we going? the user's Goal (verbatim), target state, open decisions
-├── tasks/PB-*.md    what is left?      prioritized, executable task specs (finished ones are deleted)
-├── constraints.md   rules that change decisions
-├── decisions/       ADRs: rationale Git cannot keep
-└── config.yaml      policy + exact test/lint/build commands
+├── current.md       Where are we?        Verified architecture + Map (path -> role)
+├── target.md        Where are we going?  Verbatim user Goal, target state, open decisions
+├── tasks/PB-*.md    What is left?        Prioritized, executable task specs (pruned after commit)
+├── constraints.md   Hard rules           Invariants and boundaries that govern decisions
+├── decisions/       ADRs                 Architectural rationale Git diffs cannot preserve
+└── config.yaml      Project policy       Exact test/lint/build commands + board on/off
 ```
 
-Git owns history: commit trailers mark checkpoints, commit bodies carry the evidence. A stdlib Python
-script computes the mechanical state; the agent still reviews its output and verifies code:
+### 2. Deterministic Boot & Zero-Token Progress Board
+
+Instead of asking an LLM to read 30 files and guess what happened last session, a deterministic Python script computes exact state, focus, minimal `LOAD` slices, and a compact **Progress Board** (`İlerleme Panosu`):
 
 ```text
 $ python skills/project-brain/scripts/brain.py boot
@@ -71,34 +80,46 @@ CMDS: test=python -m pytest -q | lint=ruff check .
 NEXT: Confirm session policy if pending (`setup confirm`). For authorized work, start PB-013 and keep working the queue.
 ```
 
-## Protocol 1
+### 3. Protocol-1 Verification Loop
 
-Version 3.5 separates ownership Areas from verification Inputs and binds task proof
-also to reconciled intent, dependencies and local tool/adapter identity. After init,
-confirm Target, choose session EXEC/REV, record `security --ref none|<alias>` once,
-write the task, then `reconcile` before `start`/`delegate`. DRAFT permits explicitly
-bounded independent discovery. `progress` and `handoff` preserve small durable state;
-intact proof is reused, not repeatedly regenerated.
+```text
+score -> reconcile -> start -> implement -> check (ProcessTree + digest cache) -> evidence -> review -> accept -> human Git commit
+```
 
-See [the protocol reference](skills/project-brain/PROTOCOL.md) for exact commands,
-revision handling and external secret adapter requirements. These guards are not
-an OS sandbox or a guarantee of provider token usage/model judgment.
+- `check` runs configured `Verify` commands inside an OS-contained `ProcessTree` (no shell injection), masks secret patterns before hashing logs, and reuses valid receipts (`PASS CACHED`) when inputs are untouched.
+- `MEDIUM` / `HIGH` tasks require an independent reviewer (`native` via `PB runs` receipt or CAP; `solo` mode requires explicit `--self-review`).
+- UI tasks enforce the **UI Triad**: `[visual]`, `[interaction]`, and `[accessibility]` evidence before acceptance.
+- See [PROTOCOL.md](skills/project-brain/PROTOCOL.md) and [QUALITY.md](skills/project-brain/QUALITY.md) for full details.
+
+---
+
+## Measured Cold-Takeover Benchmark
+
+In a controlled 2-session A/B test on identical 3-feature repositories with a mid-project uncommitted interruption and zero-history cold takeover (measured via real OpenCode session token counters on `opencode/deepseek-v4.1-flash-free`):
+
+| Phase | Without Project Brain | With Project Brain 4.0.x | Delta |
+|---|---:|---:|---|
+| **Session 2 (Cold Takeover, 0 history)** | 10 turns · 15 tools · 163,812 total tokens | 6 turns · 6 tools · 74,209 total tokens | **-54.7% total tokens** · **-33.2% non-cached** · **-60.0% tools** |
+| **Combined 2 Sessions** | 16 turns · 27 tools · 237,437 total tokens | 13 turns · 19 tools · 164,285 total tokens | **-30.8% total tokens** · **-19.7% non-cached** · **-29.6% tools** |
+| **Hidden Acceptance Suite** | PASS | PASS | 100% pass on both arms |
+
+*Measurement note: director CLI commands were invoked deterministically in the harness (a live LLM director adds ~1.5k–2.5k tokens/session). Real billed-token savings depend on your provider and model counters; see [docs/VERIFICATION.md](docs/VERIFICATION.md) and [ANALYSIS.md](ANALYSIS.md) for raw methodology.*
+
+---
 
 ## Install
 
-Requirements: Git and Python 3.8+ (stdlib only).
+**Requirements:** Git and Python 3.8+ (standard library only).
 
-| Agent | Install |
+| Agent / Tool | Command |
 |---|---|
-| Claude Code | `/plugin marketplace add XPersPective/project-brain` then `/plugin install project-brain@project-brain` |
-| Codex | `codex plugin marketplace add XPersPective/project-brain` then `codex plugin add project-brain@project-brain` |
-| Any Agent Skills tool | `npx skills add XPersPective/project-brain` |
-| Manual | copy `skills/project-brain/` into your agent's skills directory (e.g. `~/.claude/skills/`, `~/.codex/skills/`, `~/.gemini/config/skills/`, `~/.agents/skills/`) |
-| CLI Agent Pool (optional, for `mixed` and `cap-*` multi-CLI execution) | `git clone https://github.com/XPersPective/cli-agent-pool.git && cd cli-agent-pool && npm ci --ignore-scripts && npm run setup` ([repo](https://github.com/XPersPective/cli-agent-pool) · [releases](https://github.com/XPersPective/cli-agent-pool/releases/latest)) |
+| **Claude Code** | `/plugin marketplace add XPersPective/project-brain` then `/plugin install project-brain@project-brain` |
+| **Codex** | `codex plugin marketplace add XPersPective/project-brain` then `codex plugin add project-brain@project-brain` |
+| **Any Agent Skills tool** | `npx skills add XPersPective/project-brain` |
+| **Manual install** | Download the [latest release](https://github.com/XPersPective/project-brain/releases/latest) and copy `skills/project-brain/` into `~/.claude/skills/`, `~/.codex/skills/`, `~/.gemini/config/skills/`, or `~/.agents/skills/` |
+| **Optional: CLI Agent Pool** | `git clone https://github.com/XPersPective/cli-agent-pool.git && cd cli-agent-pool && npm ci --ignore-scripts && npm run setup` ([website](https://xperspective.github.io/cli-agent-pool/) · [repo](https://github.com/XPersPective/cli-agent-pool)) |
 
-When you set up a project, `brain.py init` adds a short block to the project's `AGENTS.md` (and to an
-existing `CLAUDE.md` / `GEMINI.md`), so every agent that opens the repository loads the skill. For agents
-that do not auto-load skills, add the same pointer to their global instruction file:
+When you initialize a repository, `brain.py init` appends a compact pointer block to `AGENTS.md` (and any existing `CLAUDE.md` / `GEMINI.md`) so every agent opening the repo automatically loads the skill:
 
 ```text
 # Project Brain
@@ -106,51 +127,36 @@ If `.project-brain/` exists in the project root, use the `project-brain` skill b
 read <path-to>/skills/project-brain/SKILL.md and follow it (first step: its boot command).
 ```
 
-## Use
+---
 
-External CLI agent discovery, authentication, quotas and execution live exclusively in the separate [CLI Agent Pool](https://github.com/XPersPective/cli-agent-pool) companion (legacy `--backend direct` and OmniRoute adapters were removed in 4.0). Standalone Brain runs in `solo` or host `native` mode with zero external dependencies.
+## Daily Usage
 
-At a new implementation session use `orient`, then `boot --new-session` and `setup ask`.
-Safe core defaults are `native · parallel (auto) · QRP off · BRP off`. Confirm in one step
-with `setup confirm`, or override inline via `policy --source solo|native|mixed|cap-catalog|cap-category --schedule parallel|serial --confirm`.
-Opt-in power features (`mixed`/`cap-*`, durable SQLite `runs`, `QRP`, `BRP`) stay cleanly separated from the core workflow.
-`PB qualify` provides optional advisory/override model tier caps without blocking fresh repositories.
+At a new implementation session, the agent runs `orient` → `boot --new-session` → `setup ask`. Safe core defaults are `native · parallel (auto) · QRP off · BRP off`. Confirm in one line with `setup confirm`, or override inline via `policy --source solo|native|mixed|cap-catalog|cap-category --schedule parallel|serial --confirm`.
 
-Opted-in QRP checkpoints before the chosen director quota threshold and prepares a
-host same-chat wake intent. Account/policy/checkpoint binding and verified renewal
-guard one-shot resume; cancellation revokes locally before host deletion.
-[Recovery](skills/project-brain/RECOVERY.md) covers supported host tools and limits.
-No uninterrupted-execution or measured billed-token guarantee is claimed.
-Same-session questions preserve choices/context; new-session continue confirms
-saved settings while retaining unfinished jobs. Solo/native require no Pool.
-
-| You say | The agent does |
+| You say | What the agent does |
 |---|---|
-| "set up project brain" / `/project-brain` | Genesis: maps the repo once, asks you the questions that shape the target, writes target + roadmap |
-| "continue" / "devam et" | Works the task queue until it is empty or everything left is blocked; commits each verified step |
-| a new request mid-way | Records it as a P1 task and completes that request plus prerequisites; unrelated backlog waits |
-| "audit the plan" | Traceability, code spot-checks, executability probe of the next tasks |
+| `"set up project brain"` / `/project-brain` | **Genesis:** maps the repo once, asks clarifying questions to lock your Goal, writes `target.md` + executable roadmap |
+| `"continue"` / `"devam et"` | Boots from Git, confirms session policy, works the task queue until complete or blocked, committing each verified step |
+| A new request mid-way | Records it via `intake` as a P1 task and completes it + prerequisites while preserving unrelated backlog |
+| `"where were we?"` / `"nerede kaldık?"` | Runs read-only `boot --read-only` / `board` / `brief` (≤4 KiB) without mutating session state |
+| `"hide board"` / `"ilerleme panosunu gösterme"` | Persists `board: "off"` (`PB board off`); restore anytime with `"show board"` / `"ilerleme panosunu göster"` |
+| `"audit the plan"` | Runs traceability checks, code spot-checks, and executability validation on upcoming tasks |
 
-Already using Project Brain 1.x (`.project-brain/` schema ≤3) or a single-file `PROJECT_BRAIN.md`?
-`python <skill>/scripts/brain.py migrate` shows a preview; `migrate --apply` converts it and preserves
-original inputs in `.project-brain/migration-backup/` for review. Nothing is deleted; unrecognized content
-may need manual reconciliation. Missing target approval becomes DRAFT.
+### Upgrading or Adopting Existing Projects
 
-For another tracking system, preview/import with `legacy`/`legacy --apply`, reconcile
-useful goals, constraints, decisions and open work into one compact Brain, then use
-`legacy --prepare`, `legacy --verify --note "<review>"`, `legacy --cleanup`. Every old
-file needs a reviewed destination or drop reason; cleanup verifies an outside-project
-archive and current source/destination hashes before removal. Source code and unrelated
-team docs are protected. Interrupted cleanup resumes its journal instead of reimporting.
+- **Legacy Project Brain (schema ≤3 or `PROJECT_BRAIN.md`):** `brain.py migrate` previews the upgrade; `migrate --apply` converts in place and preserves untouched raw backups in `.project-brain/migration-backup/`. Normal startup also upgrades safely.
+- **Foreign trackers (`.taskmaster`, `.planning`, etc.):** preview/import with `legacy` / `legacy --apply`, reconcile into one compact Brain, then `legacy --prepare` → `legacy --verify --note "<review>"` → `legacy --cleanup` (verifies an outside-project archive and file hashes before removing tracked foreign files; source code and unrelated docs are protected).
 
-## Helper script
+---
+
+## Helper CLI Reference
 
 ```text
 brain.py orient   [root]   metadata-only project entry (auto-upgrades legacy Brain)
 brain.py boot     [root] [--new-session] [--read-only]
                            state, target, plan, focus, progress board, unfinished runs and next action
 brain.py board    [root] [on|off|status] [--force]
-                           default-on zero-token Progress Board (also accepts show/hide/göster/gösterme)
+                           default-on zero-token Progress Board (EN/TR: show/hide/göster/gösterme)
 brain.py setup    <ask|confirm|defaults|wait|recover-cap> [root] [--advanced]
                            default-safe single-line session confirmation and CAP recovery
 brain.py policy   [root] [--source <src>] [--schedule serial|parallel] [--confirm]
@@ -159,7 +165,7 @@ brain.py brief    [root]   strictly read-only <=4 KiB JSON status for questions
 brain.py watch    [root] [--heal]   compact 1-line status monitor (<25 est. tokens)
 brain.py map      [root]   compact repo overview + detected test/lint/build commands
 brain.py init     [root]   create .project-brain/ skeleton + AGENTS.md pointer (never overwrites)
-brain.py new [root] "title" [--priority P1] [--tier L|M|H] [--risk LOW|MEDIUM|HIGH] [--depends PB-001]
+brain.py new      [root] "title" [--priority P1] [--tier L|M|H] [--risk LOW|MEDIUM|HIGH] [--depends PB-001]
 brain.py score    [task] [root] [--write] [--json]
                            measure task complexity (0..100), Tier (L/M/H), effort and risk floor
 brain.py intake   [root] --item "<req>" [--relation related|question|new-work|cancel]
@@ -177,8 +183,6 @@ brain.py qualify  [root] --route <r> --model <m> --tier L|M|H --note "<text>"
                            optional advisory model-fit override (non-blocking by default)
 brain.py quota    <status|assess|prepare|arm|resume|cancel> [root]
 brain.py relay    <status|start|assess|next|handoff|takeover|recover|stop|complete> [root]
-brain.py agents   <scan|quota|list|select|mode> [root]
-brain.py delegate <task> [root] [--cli <cli>] [--model <alias>] [--effort low|medium|high] [--dry-run]
 brain.py changed  [root]   files and domains changed since their Current checkpoints
 brain.py validate [root]   structure, executable-spec checks, UI Triad checks, size budgets
 brain.py migrate  [root] [--apply]   convert a legacy Brain (schema <=3 or PROJECT_BRAIN.md)
@@ -186,46 +190,50 @@ brain.py legacy   [root] [--apply]   detect and adopt foreign planning systems (
 brain.py doctor   [root]   verify Python runtime, ProcessTree containment and Git readiness
 ```
 
-Exit codes: 0 ok, 1 warnings / review or user feedback pending, 2 errors / blocked, 3 no Project Brain.
+Exit codes: `0` ok · `1` warnings / review or user feedback pending · `2` errors / blocked · `3` no Project Brain.
 
-## What it runs, reads and writes
+---
 
-- Runs local commands: `git` (read-only queries during core `boot`/`changed`/`validate`, plus isolated worktree/commit/ff-merge operations when opt-in `PB runs` is used), the bundled Python scripts, configured `Verify` commands inside an OS-contained `ProcessTree` (`brain.py check`), and optional CLI Agent Pool RPC calls when you enable CAP (`mixed` / `cap-*`).
-- Reads files inside the current repository. Writes `.project-brain/`, a short pointer block in the project's `AGENTS.md` (plus an existing `CLAUDE.md` / `GEMINI.md`), and the local agent registry `~/.project-brain/agents.json`.
-- Never reads or stores secret credential values.
-- Discovery is not access approval. Unknown or stale quota blocks worker dispatch;
-  it needs an explicitly approved bounded job allowance to proceed. Model quality scores
-  are routing estimates. Evidence hashes detect stale source/specs,
-  while actual visual, interaction and architecture quality requires independent review.
-- Store publishing, uploads, signing and release automation are outside this skill.
+## Security, Privacy & Honest Limits
 
-Machine-local run ledgers beside the actor registry track durable orchestration jobs (`PB runs`). Reservations survive crashes; inspect and read back uncertain jobs before retrying. Native host handoff is an explicit action for the parent, not a claim that a model has run. External CLI routing, auth and containment live exclusively in the companion CLI Agent Pool.
-- Commits and pushes happen only through the agent, following `git.commit` / `git.push` in `config.yaml` and your platform's own permission rules.
+- **Zero telemetry, zero servers, zero credential storage.** Project Brain runs 100% locally. It records only symbolic secret references (`security --ref none|<alias>`), never secret values.
+- **Multi-layer secret & path guards.** Known secret patterns (API keys, JWTs, PEM keys, URL credentials, env vars) are redacted before hashing logs; staged-byte scans reject leaked credentials, symlinks, and host-private absolute paths; credential-bearing tasks never delegate.
+- **Human Git attribution only.** Commits always use your configured Git identity — never AI/bot authors, `Co-authored-by` trailers, or generated-by signatures.
+- **Honest engineering limits:**
+  - Digests prove **freshness**, not truth or product quality.
+  - Review records are not cryptographically authenticated identity.
+  - `ProcessTree` bounds process lifetime, not filesystem or network sandboxing.
+  - Regex secret redaction and staged scans are defense-in-depth, not universal DLP.
+  - Percentage quotas cannot guarantee a billed-token budget.
+  - Native launch/attach/cancel and token counters depend on the calling host.
+  - Application store publishing, signing, and uploads remain outside scope.
 
-Completed tasks keep their digest-bound Evidence and Review until committed. With no Git or deferred commits, DONE files stay in place so IDs and dependencies remain recoverable. A missing task by itself is not proof of completion.
+See [PRIVACY.md](PRIVACY.md) and [docs/VERIFICATION.md](docs/VERIFICATION.md) for the complete threat model and verification record.
 
-## Repository layout
+---
+
+## Repository Layout
 
 ```text
-skills/project-brain/   the skill: SKILL.md, WORKFLOW.md, PROTOCOL.md, QUALITY.md, POOL.md, ORCHESTRATION.md, RECOVERY.md, RELAY.md, REFERENCE.md, SCHEMAS.md, scripts/
-.claude-plugin/         Claude Code plugin + marketplace manifests
-plugin.json             portable plugin manifest (Codex)
-.agents/plugins/        Codex marketplace
-docs/                   PROJECT-OVERVIEW.md, VERIFICATION.md and accepted architecture decisions
+skills/project-brain/   Core skill: SKILL.md, WORKFLOW.md, PROTOCOL.md, QUALITY.md, POOL.md,
+                        ORCHESTRATION.md, RECOVERY.md, RELAY.md, REFERENCE.md, SCHEMAS.md, scripts/
+site/                   GitHub Pages showcase website (https://xperspective.github.io/project-brain/)
+.claude-plugin/         Claude Code plugin & marketplace manifests
+plugin.json             Portable plugin manifest (Codex)
+.agents/plugins/        Codex marketplace catalog
+docs/                   PROJECT-OVERVIEW.md, VERIFICATION.md, and accepted ADRs (ADR-001..ADR-008)
+tools/                  Reproducible Git-index release builder (build_release.py) & CAP relay tests
 ```
 
-## Development
+## Development & Verification
 
 ```bash
-python skills/project-brain/scripts/test_brain.py
+python -B skills/project-brain/scripts/test_brain.py
+python -B skills/project-brain/scripts/brain.py --version
+python tools/build_release.py
 ```
 
-```bash
-claude plugin validate .
-```
-
-See [CHANGELOG.md](CHANGELOG.md). Versions follow semver; the skill version lives in `SKILL.md` metadata,
-the manifests and `brain.py --version`.
+Versions follow semver and are validated across `runtime_core.py`, `SKILL.md`, `SCHEMAS.md`, `POOL.md`, manifests, `README.md`, `site/index.html`, `docs/`, and `CHANGELOG.md` by `tools/build_release.py`.
 
 ## License
 

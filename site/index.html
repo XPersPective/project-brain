@@ -1,225 +1,708 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <title>Project Brain — Git-native memory and planning for coding agents</title>
-  <meta name="description" content="Open-source agent skill: any coding agent, strong or weak, continues a project exactly where the last one stopped. Plans, architecture and verification evidence live in Git. Python 3.8+, standard library only, MIT.">
-  <meta property="og:title" content="Project Brain">
-  <meta property="og:description" content="Git-native project memory, executable task plans and verified handoffs for Claude, Codex, Antigravity, OpenCode and other coding agents.">
+  <meta name="color-scheme" content="dark light">
+  <title>Project Brain — Git-native project memory &amp; verified handoffs for coding agents</title>
+  <meta name="description" content="Open-source agent skill: any coding agent — Claude Code, Codex, Antigravity, OpenCode, or Gemini — resumes your repository with zero chat history. Plans, verified architecture, executable tasks, and digest-bound evidence live in Git. Python 3.8+ stdlib only, MIT.">
+  <meta property="og:title" content="Project Brain — Git-native memory &amp; verified handoffs for coding agents">
+  <meta property="og:description" content="One Git memory, executable task specs, source-bound proof reuse, zero-token Progress Board, and optional CLI Agent Pool orchestration.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="assets/logo.png">
+  <meta property="og:url" content="https://xperspective.github.io/project-brain/">
+  <meta property="og:image" content="https://xperspective.github.io/project-brain/assets/logo.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0a0f1a">
   <link rel="icon" href="assets/icon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
-  <header class="top">
-    <nav class="wrap nav" aria-label="Main">
-      <a class="brand" href="./"><img src="assets/icon.png" alt="" width="32" height="32"> Project Brain</a>
-      <ul>
-        <li><a href="#how">How it works</a></li>
-        <li><a href="#install">Install</a></li>
-        <li><a href="#pool">Agent Pool</a></li>
-        <li><a href="#use">Use</a></li>
-        <li><a href="#limits">Limits</a></li>
-        <li><a href="https://github.com/XPersPective/project-brain">GitHub</a></li>
-      </ul>
-    </nav>
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+
+  <header class="site-header" id="siteHeader">
+    <div class="wrap header-inner">
+      <a class="brand" href="./" aria-label="Project Brain Home">
+        <img src="assets/icon.png" alt="" width="30" height="30" class="brand-icon">
+        <span class="brand-name">Project Brain</span>
+        <span class="version-pill"><span data-version>v4.0.6</span></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#studio" data-i18n="nav.studio">Live Preview</a>
+        <a href="#architecture" data-i18n="nav.arch">Architecture</a>
+        <a href="#modes" data-i18n="nav.modes">Core vs Power</a>
+        <a href="#pool" data-i18n="nav.pool">CLI Agent Pool</a>
+        <a href="#install" data-i18n="nav.install">Install</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="control-btn lang-btn" id="langToggle" aria-label="Switch language">TR</button>
+        <button type="button" class="control-btn theme-btn" id="themeToggle" aria-label="Toggle color theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <a class="btn btn-outline btn-sm nav-gh-btn" href="https://github.com/XPersPective/project-brain" target="_blank" rel="noopener noreferrer" aria-label="Project Brain on GitHub">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-1.04-.01-1.88-2.78.62-3.37-1.21-3.37-1.21-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.9 1.57 2.35 1.12 2.92.86.09-.67.35-1.12.64-1.38-2.22-.26-4.56-1.14-4.56-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.31.1-2.73 0 0 .84-.28 2.75 1.05A9.38 9.38 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.27 10.27 0 0 0 22 12.26C22 6.58 17.52 2 12 2z"/>
+          </svg>
+          <span class="nav-gh-label">GitHub</span>
+        </a>
+      </div>
+    </div>
   </header>
 
   <main id="main">
-    <section class="hero wrap">
-      <div>
-        <p class="eyebrow">Open-source agent skill · MIT · <span data-version>v4.0.6</span></p>
-        <h1>One plan, many agents, <span class="accent">verified handoffs.</span></h1>
-        <p class="lead">Long projects outlive sessions: tokens run out, sessions crash, you switch models or vendors.
-          Project Brain keeps the goal, architecture, task plan and evidence <strong>in the repository</strong>,
-          so the next agent — strong or small, any vendor — resumes from recorded state, not chat history.</p>
-        <div class="cta">
-          <a class="btn primary" href="#install">Install the skill</a>
-          <a class="btn" href="https://github.com/XPersPective/project-brain/releases/latest">Download release</a>
-        </div>
-        <p class="note">Git + Python 3.8+ · standard library only · no account, no telemetry, no server.</p>
-      </div>
-      <img class="logo" src="assets/logo.png" alt="Project Brain logo" width="512" height="512" fetchpriority="high">
-    </section>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <h1 data-i18n-html="hero.title">One Git memory. Every coding agent. <span class="accent">Verified handoffs.</span></h1>
+          <p class="lead" data-i18n-html="hero.lead">
+            Long projects outlive chat sessions: context fills up, rate limits hit, sessions crash, or you switch models.
+            Project Brain stores your <strong>Goal, verified architecture, executable task specs, and test proof inside Git</strong> —
+            so Claude, Codex, Antigravity, OpenCode, or a smaller local model picks up right where the last one stopped, with zero chat history.
+          </p>
 
-    <section class="band" aria-labelledby="flow-title">
-      <div class="wrap">
-        <h2 id="flow-title" class="visually-hidden">Session flow</h2>
-        <ol class="flow">
-          <li><span>Session 1 · strong model</span>Maps the repo, interviews you, writes the target and an executable task plan.</li>
-          <li><span>Session 2 · token limit hit</span>Executes tasks, commits each verified step with evidence.</li>
-          <li><span>Session 3 · small model</span>Says “continue”, boots from the repo and picks up the next task.</li>
-        </ol>
-      </div>
-    </section>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="#install">
+              <span data-i18n="hero.ctaInstall">Install the skill</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 5l7 7-7 7"/>
+              </svg>
+            </a>
+            <a class="btn btn-outline btn-lg" href="#architecture" data-i18n="hero.ctaArch">See how it works</a>
+            <a class="btn btn-ghost btn-lg" href="https://github.com/XPersPective/project-brain/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="hero.ctaRelease">Latest release</a>
+          </div>
 
-    <section id="how" class="wrap section">
-      <h2>How it works</h2>
-      <div class="grid">
-        <article class="card">
-          <h3>State lives in files and commits</h3>
-          <p>Never only in chat. Git owns history; commit trailers mark checkpoints and bodies carry the evidence.</p>
-        </article>
-        <article class="card">
-          <h3>The plan is the product</h3>
-          <p>Tasks have exact paths, numbered steps, checkable acceptance criteria and verify commands — written so a
-            weaker model with zero history can execute them.</p>
-        </article>
-        <article class="card">
-          <h3>Trust nothing unverified</h3>
-          <p>Evidence is bound to sources, inputs, dependencies and environment. Changed inputs invalidate old proof;
-            intact proof is reused instead of re-run.</p>
-        </article>
-        <article class="card">
-          <h3>Saves tokens deterministically</h3>
-          <p>A stdlib script computes state, focus and the minimal files to load. Bounded handoffs keep the context small.</p>
-        </article>
-        <article class="card">
-          <h3>Quality gates</h3>
-          <p>UI states, accessibility and responsive checks; backend boundaries, explicit transitions and idempotency.
-            Independent review before acceptance.</p>
-        </article>
-        <article class="card">
-          <h3>Optional delegation</h3>
-          <p>Route low/medium tasks to approved CLI or native workers with quota reserves — never a silent paid fallback.</p>
-        </article>
-      </div>
+          <div class="quick-install" aria-label="Quick install command">
+            <div class="qi-tabs" role="tablist" aria-label="Choose coding agent" id="heroAgentTabs">
+              <button type="button" class="qi-tab active" role="tab" aria-selected="true" data-agent="claude">Claude Code</button>
+              <button type="button" class="qi-tab" role="tab" aria-selected="false" data-agent="codex">Codex</button>
+              <button type="button" class="qi-tab" role="tab" aria-selected="false" data-agent="npx">npx skills</button>
+              <button type="button" class="qi-tab" role="tab" aria-selected="false" data-agent="cli">Python CLI</button>
+            </div>
+            <div class="cmd-bar">
+              <span class="cmd-prompt" aria-hidden="true">$</span>
+              <code id="heroInstallCmd">/plugin marketplace add XPersPective/project-brain &amp;&amp; /plugin install project-brain@project-brain</code>
+              <button type="button" class="copy-btn" data-copy-target="heroInstallCmd" data-i18n="copy">Copy</button>
+            </div>
+          </div>
 
-<pre class="code" tabindex="0" aria-label="Project Brain directory layout"><code>.project-brain/
-├── current.md       where are we?        verified architecture + Map (path → role)
-├── target.md        where are we going?  the user's Goal (verbatim), journeys, open decisions
-├── tasks/PB-*.md    what is left?        prioritized, executable task specs
-├── constraints.md   rules that change decisions
-├── decisions/       ADRs: rationale Git cannot keep
-└── config.yaml      policy + exact test/lint/build commands</code></pre>
+          <ul class="fact-strip" aria-label="Key technical specifications">
+            <li>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              <span data-i18n="hero.f1">Python 3.8+ stdlib only</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span data-i18n="hero.f2">Zero server, zero telemetry</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" y1="9" x2="6" y2="21"/></svg>
+              <span data-i18n="hero.f3">20 acyclic modules · MIT</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span data-i18n="hero.f4">Human Git identity only</span>
+            </li>
+          </ul>
+        </div>
 
-<pre class="code" tabindex="0" aria-label="Example boot output"><code>$ python skills/project-brain/scripts/brain.py boot
-STATE: RESUME
-SESSION_GATE: READY | PROTOCOL: 1 | TAKEOVER_CHECK: SKIP
-TARGET: CONFIRMED
-PROGRESS_BOARD: [████████░░] 80% | EXECUTION | Tasks 12/15 | Criteria 0/2
-  ▶ PB-013 [READY] Add Turkish date parser | 0/2 (C1· C2·) | next=start
-  ○ PB-014 [PLANNED] Export to JSON | 0/0 | deps=PB-013
-LOAD: .project-brain/tasks/PB-013.md .project-brain/current.md (lines 3-40)
-NEXT: Confirm session policy if pending, then start PB-013.</code></pre>
-    </section>
-
-    <section id="install" class="wrap section">
-      <h2>Install</h2>
-      <p>Version 4.0 separates the standalone core product from opt-in power features,
-      introduces an acyclic crash-safe Python 3.8+ runtime, streamlines new-session
-      setup to a default-safe single-line confirmation, makes model qualification
-      non-blocking advisory metadata, and cleanly delegates external CLI lifecycle
-      to the companion CLI Agent Pool. Older project state upgrades automatically
-      on normal startup with raw backups.</p>
-      <p>Requirements: Git and Python 3.8+. Pick your agent:</p>
-      <div class="installs">
-        <div class="install">
-          <h3>Claude Code</h3>
-          <div class="cmd"><code>/plugin marketplace add XPersPective/project-brain</code><button type="button" class="copy">Copy</button></div>
-          <div class="cmd"><code>/plugin install project-brain@project-brain</code><button type="button" class="copy">Copy</button></div>
-        </div>
-        <div class="install">
-          <h3>Codex</h3>
-          <div class="cmd"><code>codex plugin marketplace add XPersPective/project-brain</code><button type="button" class="copy">Copy</button></div>
-          <div class="cmd"><code>codex plugin add project-brain@project-brain</code><button type="button" class="copy">Copy</button></div>
-        </div>
-        <div class="install">
-          <h3>Any Agent Skills tool</h3>
-          <div class="cmd"><code>npx skills add XPersPective/project-brain</code><button type="button" class="copy">Copy</button></div>
-        </div>
-        <div class="install">
-          <h3>Manual</h3>
-          <p>Download the <a href="https://github.com/XPersPective/project-brain/releases/latest">latest release</a> and copy
-            <code>skills/project-brain/</code> into your agent's skills directory, e.g. <code>~/.claude/skills/</code>,
-            <code>~/.codex/skills/</code>, <code>~/.gemini/skills/</code> or <code>~/.agents/skills/</code>.</p>
-        </div>
-      </div>
-      <p><code>brain.py init</code> adds a short pointer to the project's <code>AGENTS.md</code> (and an existing
-        <code>CLAUDE.md</code> / <code>GEMINI.md</code>), so every agent that opens the repository loads the skill.</p>
-    </section>
-
-    <section id="pool" class="wrap section">
-      <h2>CLI Agent Pool <span class="accent">(optional multi-CLI companion)</span></h2>
-      <p>Project Brain works standalone in <code>solo</code> or <code>native</code> (host subagents) mode with zero extra tools.
-        External CLI agents are managed exclusively by the companion open-source <strong>CLI Agent Pool</strong>
-        (Codex, Claude Code, OpenCode, ZCode, Qwen, MiniMax, Kimi, Local LLMs) with shared model categories,
-        effort controls, native quota floors, durable runs, and optional Baton Relay director circulation:</p>
-      <div class="installs">
-        <div class="install">
-          <h3>Install CLI Agent Pool (Node.js 24.7+ &amp; Python 3.11+)</h3>
-          <div class="cmd"><code>git clone https://github.com/XPersPective/cli-agent-pool.git</code><button type="button" class="copy">Copy</button></div>
-          <div class="cmd"><code>cd cli-agent-pool &amp;&amp; npm ci --ignore-scripts &amp;&amp; npm run setup</code><button type="button" class="copy">Copy</button></div>
-        </div>
-        <div class="install">
-          <h3>Repository &amp; Releases</h3>
-          <p>Configure your model pools once in the local CLI Agent Pool web dashboard; Project Brain
-            automatically connects when you select <code>mixed</code>, <code>cap-category</code>,
-            <code>cap-catalog</code>, or <code>cap-pinned</code>.</p>
-          <div class="cta">
-            <a class="btn primary" href="https://github.com/XPersPective/cli-agent-pool">CLI Agent Pool on GitHub</a>
-            <a class="btn" href="https://github.com/XPersPective/cli-agent-pool/releases/latest">Download Pool release</a>
+        <div class="hero-visual">
+          <div class="brand-emblem-card">
+            <img src="assets/logo.png" alt="Project Brain Git-graph emblem" width="220" height="220" fetchpriority="high" class="hero-logo">
+            <dl class="emblem-stats">
+              <div>
+                <dt data-i18n="hero.stat1Label">Cold-takeover context</dt>
+                <dd class="tabular">-54.7%</dd>
+              </div>
+              <div>
+                <dt data-i18n="hero.stat2Label">Runtime dependencies</dt>
+                <dd class="tabular">0</dd>
+              </div>
+              <div>
+                <dt data-i18n="hero.stat3Label">SKILL.md footprint</dt>
+                <dd class="tabular">4.1 KiB</dd>
+              </div>
+            </dl>
+            <p class="emblem-caption" data-i18n="hero.statNote">Cold-takeover delta from 2-session OpenCode A/B benchmark (see benchmark below).</p>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="use" class="wrap section">
-      <h2>Use</h2>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th scope="col">You say</th><th scope="col">The agent does</th></tr></thead>
-          <tbody>
-            <tr><td>“set up project brain”</td><td>Maps the repo once, asks the questions that shape the target, writes target + roadmap.</td></tr>
-            <tr><td>“continue” / “devam et”</td><td>Works the task queue until it is empty or blocked; commits each verified step.</td></tr>
-            <tr><td>a new request mid-way</td><td>Records it as a P1 task and completes it plus prerequisites; unrelated backlog waits.</td></tr>
-            <tr><td>“where were we?”</td><td>Boots read-only and reports state, focus and the next action.</td></tr>
-          </tbody>
-        </table>
+    <!-- Interactive Studio Preview -->
+    <section id="studio" class="section studio-section">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 data-i18n="studio.title">Inspect what happens inside a repository</h2>
+          <p class="section-sub" data-i18n="studio.sub">Switch views below to see the exact deterministic CLI output, `.project-brain/` files, Protocol-1 proof loop, and optional multi-CLI scaling.</p>
+        </div>
+
+        <div class="studio-frame">
+          <div class="studio-chrome">
+            <div class="chrome-meta">
+              <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <span class="chrome-path">my-app / .project-brain</span>
+            </div>
+
+            <div class="studio-tabs" role="tablist" aria-label="Workspace preview views" id="studioTabs">
+              <button type="button" class="studio-tab active" role="tab" aria-selected="true" aria-controls="panel-boot" id="tab-boot" data-view="boot" data-i18n="studio.tabBoot">Boot &amp; Board</button>
+              <button type="button" class="studio-tab" role="tab" aria-selected="false" aria-controls="panel-files" id="tab-files" data-view="files" data-i18n="studio.tabFiles">.project-brain/ Files</button>
+              <button type="button" class="studio-tab" role="tab" aria-selected="false" aria-controls="panel-proto" id="tab-proto" data-view="proto" data-i18n="studio.tabProto">Protocol-1 Proof</button>
+              <button type="button" class="studio-tab" role="tab" aria-selected="false" aria-controls="panel-relay" id="tab-relay" data-view="relay" data-i18n="studio.tabRelay">CAP &amp; Baton Relay</button>
+            </div>
+
+            <span class="chrome-badge" data-i18n="studio.badge">Interactive preview</span>
+          </div>
+
+          <div class="studio-body">
+            <!-- Panel 1: Boot & Progress Board -->
+            <div class="studio-panel active" id="panel-boot" role="tabpanel" aria-labelledby="tab-boot">
+              <div class="boot-toolbar">
+                <div class="boot-cmd-label">
+                  <span class="prompt-dot" aria-hidden="true"></span>
+                  <code>$ python skills/project-brain/scripts/brain.py boot</code>
+                </div>
+                <button type="button" class="toggle-chip" id="boardPreviewToggle" aria-pressed="true" data-i18n="studio.boardOn">PB board: ON</button>
+              </div>
+
+              <div class="boot-split">
+                <pre class="terminal-pre" tabindex="0"><code><span class="t-key">STATE:</span> <span class="t-ok">RESUME</span>
+<span class="t-dim">git: main @ 4f1c2aa | current baseline 4f1c2aa (= HEAD) | dirty 0 (+0 brain)</span>
+<span class="t-key">SESSION_GATE:</span> <span class="t-ok">READY</span>   <span class="t-key">WORK:</span> execute | parallel | max_parallel=4
+<span class="t-key">PROTOCOL:</span> 1 (intent/input guards active)
+<span class="t-key">TAKEOVER_CHECK:</span> <span class="t-ok">SKIP</span> <span class="t-dim">(clean tree at verified checkpoint HEAD; do not re-run suite)</span>
+<span class="t-key">TARGET:</span> CONFIRMED   <span class="t-key">PLAN:</span> 3 open, 12 done
+
+<span id="previewBoardBlock"><span class="t-amber">PROGRESS_BOARD: [████████░░] 80% | EXECUTION | Tasks 12/15 | Criteria 0/2</span>
+<span class="t-ok">  ✓</span> PB-001..PB-012 [DONE] <span class="t-dim">(committed in Git)</span>
+<span class="t-accent">  ▶</span> PB-013 [READY]   Add Turkish date parser     | 0/2 (C1· C2·) | next=start
+<span class="t-dim">  ○</span> PB-014 [PLANNED] Export reports to JSON      | 0/0           | deps=PB-013
+<span class="t-warn">  !</span> PB-015 [BLOCKED] Verify service recovery     | 0/0           | blocked=test env</span>
+
+<span class="t-key">LOAD:</span> .project-brain/tasks/PB-013.md .project-brain/current.md <span class="t-dim">(lines 3-40, 88-120)</span>
+<span class="t-key">CMDS:</span> test=python -m pytest -q | lint=ruff check .
+<span class="t-key">NEXT:</span> <span class="t-accent">Start PB-013 and continue working the queue.</span></code></pre>
+
+                <aside class="boot-explain" aria-label="What boot gives the agent">
+                  <h3 data-i18n="studio.bootWhyTitle">Why this beats chat history</h3>
+                  <ul class="check-list">
+                    <li data-i18n-html="studio.bootPoint1"><strong>Exact minimal slice:</strong> <code>LOAD:</code> points the agent only to the active task and exact line ranges in <code>current.md</code>.</li>
+                    <li data-i18n-html="studio.bootPoint2"><strong>Zero wasted re-runs:</strong> <code>TAKEOVER_CHECK: SKIP</code> proves prior commits are intact so the agent does not burn tokens re-testing.</li>
+                    <li data-i18n-html="studio.bootPoint3"><strong>Zero-token Progress Board:</strong> deterministic status block works in every chat &amp; CLI agent; hide anytime with <code>PB board off</code>.</li>
+                    <li data-i18n-html="studio.bootPoint4"><strong>1-line safe defaults:</strong> core starts in <code>native · parallel (auto) · QRP off · BRP off</code> without setup friction.</li>
+                  </ul>
+                </aside>
+              </div>
+            </div>
+
+            <!-- Panel 2: .project-brain/ Explorer -->
+            <div class="studio-panel" id="panel-files" role="tabpanel" aria-labelledby="tab-files" hidden>
+              <div class="files-split">
+                <div class="file-tree" role="tablist" aria-label="Project Brain files" aria-orientation="vertical" id="fileTreeTabs">
+                  <button type="button" class="tree-item active" role="tab" aria-selected="true" data-file="current">
+                    <span class="tree-name">current.md</span>
+                    <span class="tree-role" data-i18n="files.roleCurrent">Verified architecture</span>
+                  </button>
+                  <button type="button" class="tree-item" role="tab" aria-selected="false" data-file="target">
+                    <span class="tree-name">target.md</span>
+                    <span class="tree-role" data-i18n="files.roleTarget">User goal &amp; scope</span>
+                  </button>
+                  <button type="button" class="tree-item" role="tab" aria-selected="false" data-file="task">
+                    <span class="tree-name">tasks/PB-013.md</span>
+                    <span class="tree-role" data-i18n="files.roleTask">Executable task spec</span>
+                  </button>
+                  <button type="button" class="tree-item" role="tab" aria-selected="false" data-file="constraints">
+                    <span class="tree-name">constraints.md</span>
+                    <span class="tree-role" data-i18n="files.roleConstraints">Hard invariants</span>
+                  </button>
+                  <button type="button" class="tree-item" role="tab" aria-selected="false" data-file="adr">
+                    <span class="tree-name">decisions/ADR-008.md</span>
+                    <span class="tree-role" data-i18n="files.roleAdr">Design rationale</span>
+                  </button>
+                  <button type="button" class="tree-item" role="tab" aria-selected="false" data-file="config">
+                    <span class="tree-name">config.yaml</span>
+                    <span class="tree-role" data-i18n="files.roleConfig">Verify cmds &amp; policy</span>
+                  </button>
+                </div>
+
+                <div class="file-viewer">
+                  <div class="file-viewer-head">
+                    <code id="fileViewerPath">.project-brain/current.md</code>
+                    <span id="fileViewerBadge" class="file-badge">Updated at checkpoints</span>
+                  </div>
+                  <pre class="terminal-pre file-pre" tabindex="0"><code id="fileViewerCode"></code></pre>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 3: Protocol-1 Proof Loop -->
+            <div class="studio-panel" id="panel-proto" role="tabpanel" aria-labelledby="tab-proto" hidden>
+              <div class="proto-pipeline" role="list">
+                <button type="button" class="proto-node active" data-step="score" role="listitem">
+                  <span class="proto-cmd">score</span>
+                  <span class="proto-tag">Tier L/M/H</span>
+                </button>
+                <button type="button" class="proto-node" data-step="reconcile" role="listitem">
+                  <span class="proto-cmd">reconcile</span>
+                  <span class="proto-tag">Lock intent</span>
+                </button>
+                <button type="button" class="proto-node" data-step="start" role="listitem">
+                  <span class="proto-cmd">start</span>
+                  <span class="proto-tag">Bind owner</span>
+                </button>
+                <button type="button" class="proto-node" data-step="check" role="listitem">
+                  <span class="proto-cmd">check</span>
+                  <span class="proto-tag">ProcessTree</span>
+                </button>
+                <button type="button" class="proto-node" data-step="evidence" role="listitem">
+                  <span class="proto-cmd">evidence</span>
+                  <span class="proto-tag">UI Triad</span>
+                </button>
+                <button type="button" class="proto-node" data-step="review" role="listitem">
+                  <span class="proto-cmd">review</span>
+                  <span class="proto-tag">Independent</span>
+                </button>
+                <button type="button" class="proto-node" data-step="accept" role="listitem">
+                  <span class="proto-cmd">accept</span>
+                  <span class="proto-tag">Digest gate</span>
+                </button>
+              </div>
+              <div class="proto-detail" id="protoDetail">
+                <div class="proto-detail-copy">
+                  <h3 id="protoTitle">1. Deterministic complexity scoring</h3>
+                  <p id="protoDesc"></p>
+                </div>
+                <pre class="terminal-pre proto-pre" tabindex="0"><code id="protoSnippet"></code></pre>
+              </div>
+            </div>
+
+            <!-- Panel 4: CAP & Baton Relay -->
+            <div class="studio-panel" id="panel-relay" role="tabpanel" aria-labelledby="tab-relay" hidden>
+              <div class="relay-grid">
+                <div class="relay-flow">
+                  <div class="relay-lane">
+                    <span class="lane-label" data-i18n="relay.lane1">Director (Lead Agent)</span>
+                    <div class="lane-box">
+                      <strong>Project Brain 4.0.6</strong>
+                      <span data-i18n="relay.lane1Sub">Owns target, task queue, digests, acceptance &amp; human Git commits</span>
+                    </div>
+                  </div>
+                  <div class="relay-arrow" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+                    <span>SQLite WAL + Isolated Worktrees (PB runs)</span>
+                  </div>
+                  <div class="relay-lane">
+                    <span class="lane-label" data-i18n="relay.lane2">Execution Layer (Core or Opt-In CAP)</span>
+                    <div class="lane-boxes-row">
+                      <div class="lane-box">
+                        <strong>Core: Solo / Native</strong>
+                        <span data-i18n="relay.coreDesc">Zero external dependencies · host subagents</span>
+                      </div>
+                      <div class="lane-box lane-box-accent">
+                        <strong>Power: CLI Agent Pool</strong>
+                        <span data-i18n="relay.capDesc">Codex, Claude, OpenCode, Qwen, Kimi, Ollama · live quotas</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="relay-notes">
+                  <h3 data-i18n="relay.title">Scale only when you need it</h3>
+                  <ul class="check-list">
+                    <li data-i18n-html="relay.p1"><strong>Isolated worktrees:</strong> <code>PB runs</code> gives workers separate Git worktrees and fast-forward-only single-writer merges after independent verification.</li>
+                    <li data-i18n-html="relay.p2"><strong>Quota Recovery (QRP):</strong> checkpoints before a director's quota floor and prepares a verified same-chat wake intent.</li>
+                    <li data-i18n-html="relay.p3"><strong>Baton Relay (BRP):</strong> passes one-time hashed baton tokens across multiple CAP accounts with automatic failover — never two concurrent directors.</li>
+                  </ul>
+                  <a class="text-link" href="https://xperspective.github.io/cli-agent-pool/" target="_blank" rel="noopener noreferrer" data-i18n="relay.link">Explore CLI Agent Pool website →</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-      <h3>Ground rules every agent follows</h3>
-      <ul class="rules">
-        <li>Never overwrite user work, force-push, or destructively reset.</li>
-        <li>Commits use <strong>your</strong> Git identity — no AI author, <code>Co-authored-by</code> or contributor credit.</li>
-        <li>Credentials stay outside the repository; Brain records only a non-sensitive reference.</li>
-        <li>Routing choices never authorize new scope, publishing or destructive actions.</li>
-      </ul>
     </section>
 
-    <section id="limits" class="wrap section">
-      <h2>Honest limits</h2>
-      <p>Hashes establish freshness, not truth or product quality. Review records are not authenticated identity.
-        Process containment is not a filesystem/network sandbox. Percentage quotas cannot guarantee a token budget.
-        Reliable results still depend on the agent following the protocol. App-store publishing is out of scope.</p>
-      <p>Privacy: the skill runs locally, reads only the current repository and never reads or stores credential values.
-        See <a href="https://github.com/XPersPective/project-brain/blob/master/PRIVACY.md">PRIVACY.md</a>.</p>
+    <!-- 3-Session Story -->
+    <section class="section story-section" aria-labelledby="storyTitle">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="storyTitle" data-i18n="story.title">What happens across real multi-session projects</h2>
+          <p class="section-sub" data-i18n="story.sub">No matter which model started the project or why the last chat stopped, the repository carries the complete baton.</p>
+        </div>
+
+        <ol class="session-timeline">
+          <li class="timeline-step">
+            <div class="step-head">
+              <span class="step-badge">1</span>
+              <span class="step-phase" data-i18n="story.s1Phase">Session 1 · Strong model</span>
+            </div>
+            <h3 data-i18n="story.s1Title">Genesis &amp; locked plan</h3>
+            <p data-i18n="story.s1Desc">Maps the codebase once, asks the concrete questions that shape your Goal, records constraints and ADRs, and writes an executable task roadmap in <code>.project-brain/</code>.</p>
+          </li>
+          <li class="timeline-step">
+            <div class="step-head">
+              <span class="step-badge">2</span>
+              <span class="step-phase" data-i18n="story.s2Phase">Session 2 · Limit hit or crash</span>
+            </div>
+            <h3 data-i18n="story.s2Title">Verified execution</h3>
+            <p data-i18n="story.s2Desc">Scores each task, runs shell-free checks in <code>ProcessTree</code>, requires independent review on medium/high risk, and commits verified checkpoints with your human Git identity.</p>
+          </li>
+          <li class="timeline-step">
+            <div class="step-head">
+              <span class="step-badge step-badge-amber">3</span>
+              <span class="step-phase" data-i18n="story.s3Phase">Session 3 · Any model or vendor</span>
+            </div>
+            <h3 data-i18n="story.s3Title">Zero-history cold takeover</h3>
+            <p data-i18n="story.s3Desc">Open a brand-new chat and say <em>“continue”</em> or <em>“devam et”</em>. The next agent runs <code>boot</code>, skips intact checks via <code>PASS CACHED</code>, and finishes the queue.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Architecture & What It Simplifies -->
+    <section id="architecture" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 data-i18n="arch.title">Acyclic 4-layer architecture, zero dependencies</h2>
+          <p class="section-sub" data-i18n="arch.sub">All 20 runtime modules under <code>skills/project-brain/scripts/</code> are strictly acyclic, Python 3.8+ AST-verified, and use only the standard library — zero pip installs, zero background daemons required for core use.</p>
+        </div>
+
+        <div class="arch-layout">
+          <div class="arch-diagram" role="img" aria-label="Project Brain 4-layer acyclic architecture diagram">
+            <div class="arch-layer">
+              <div class="layer-meta">
+                <strong data-i18n="arch.l4Name">Entry &amp; Migration Layer</strong>
+                <span>brain.py · migrate.py · runtime_adopt.py</span>
+              </div>
+              <p data-i18n="arch.l4Desc">Unified CLI entry point, legacy schema ≤3 / PROJECT_BRAIN.md migration with raw backups, and foreign tracker adoption (.taskmaster, .planning).</p>
+            </div>
+            <div class="arch-layer">
+              <div class="layer-meta">
+                <strong data-i18n="arch.l3Name">Orchestration &amp; Recovery Layer</strong>
+                <span>runtime_runs · runtime_orchestration · runtime_agent_pool · runtime_relay · runtime_quota_recovery · runtime_setup</span>
+              </div>
+              <p data-i18n="arch.l3Desc">Opt-in SQLite WAL run ledger, isolated Git worktrees, stdlib JSON-stdin CAP RPC client, single-line setup, QRP wake intents, and BRP director circulation.</p>
+            </div>
+            <div class="arch-layer">
+              <div class="layer-meta">
+                <strong data-i18n="arch.l2Name">Policy, Protocol &amp; Verification Layer</strong>
+                <span>runtime_protocol · runtime_verify · runtime_executor_policy · runtime_context · runtime_reports</span>
+              </div>
+              <p data-i18n="arch.l2Desc">Protocol-1 source/input/intent digests, ProcessTree verify runner, UI Triad &amp; independent review gates, minimal LOAD packets, and bounded ≤4 KiB brief.</p>
+            </div>
+            <div class="arch-layer arch-layer-foundation">
+              <div class="layer-meta">
+                <strong data-i18n="arch.l1Name">Zero-Import Foundation Layer</strong>
+                <span>runtime_core · runtime_scoring · runtime_security · runtime_actors</span>
+              </div>
+              <p data-i18n="arch.l1Desc">Crash-safe atomic writes (fsync + Windows retry), reentrant OS locks, deterministic complexity scoring (0..100), secret redaction, staged-byte leak scans, and ProcessTree containment.</p>
+            </div>
+          </div>
+
+          <div class="benefits-list">
+            <h3 data-i18n="arch.whyTitle">What it makes effortless</h3>
+            <dl class="spec-dl">
+              <div>
+                <dt data-i18n="arch.b1Title">No re-explaining your codebase</dt>
+                <dd data-i18n="arch.b1Desc"><code>current.md</code> maps every key path and role; <code>boot</code> loads only the active task and exact line ranges needed right now.</dd>
+              </div>
+              <div>
+                <dt data-i18n="arch.b2Title">Smaller models execute reliably</dt>
+                <dd data-i18n="arch.b2Desc">Because tasks list exact file areas, numbered steps, acceptance criteria, and verify commands, a fast L-tier model can finish work planned by a flagship model.</dd>
+              </div>
+              <div>
+                <dt data-i18n="arch.b3Title">Proof is cached, never forged</dt>
+                <dd data-i18n="arch.b3Desc">Unchanged source + inputs reuse existing <code>PASS CACHED</code> receipts; editing a file immediately invalidates stale proof and blocks closure until re-verified.</dd>
+              </div>
+              <div>
+                <dt data-i18n="arch.b4Title">Instant status in any chat or CLI</dt>
+                <dd data-i18n="arch.b4Desc">The default-on <code>PROGRESS_BOARD</code> (<em>İlerleme Panosu</em>) shows percentage, phase, criteria ticks, and active workers with zero extra model tokens.</dd>
+              </div>
+              <div>
+                <dt data-i18n="arch.b5Title">Clean migration from existing trackers</dt>
+                <dd data-i18n="arch.b5Desc">Preview and adopt existing <code>PROJECT_BRAIN.md</code>, <code>.taskmaster</code>, or <code>.planning</code> files with SHA-256 verified outside-project archives before cleanup.</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core vs Power & Benchmark -->
+    <section id="modes" class="section surface-band">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 data-i18n="modes.title">Start lightweight. Unlock power features only when needed.</h2>
+          <p class="section-sub" data-i18n="modes.sub">Version 4.0 draws a hard boundary between standalone Core Brain and strictly opt-in orchestration.</p>
+        </div>
+
+        <div class="compare-grid">
+          <article class="compare-col">
+            <div class="compare-head">
+              <h3 data-i18n="modes.coreTitle">Standalone Core</h3>
+              <span class="pill pill-core" data-i18n="modes.corePill">Default · Zero external deps</span>
+            </div>
+            <p class="compare-lead" data-i18n="modes.coreLead">Works out of the box with only Git and Python 3.8+ in any coding agent.</p>
+            <ul class="check-list">
+              <li data-i18n-html="modes.c1"><strong>Solo &amp; Native modes:</strong> run directly in your main agent or delegate to host subagents.</li>
+              <li data-i18n-html="modes.c2"><strong>1-line safe setup:</strong> defaults to <code>native · parallel (auto) · QRP off · BRP off</code>; confirm with <code>setup confirm</code>.</li>
+              <li data-i18n-html="modes.c3"><strong>Protocol-1 verification:</strong> digest-bound <code>check</code>, <code>evidence</code>, independent <code>review</code>, and <code>accept</code>.</li>
+              <li data-i18n-html="modes.c4"><strong>Zero-token Progress Board:</strong> automatic <code>PB board</code> output plus 1-line <code>PB watch</code> and ≤4 KiB <code>PB brief</code>.</li>
+            </ul>
+          </article>
+
+          <article class="compare-col compare-col-power">
+            <div class="compare-head">
+              <h3 data-i18n="modes.powerTitle">Opt-In Power Layer</h3>
+              <span class="pill pill-power" data-i18n="modes.powerPill">Enabled per session</span>
+            </div>
+            <p class="compare-lead" data-i18n="modes.powerLead">For multi-CLI pools, isolated parallel worktrees, and long unattended runs.</p>
+            <ul class="check-list">
+              <li data-i18n-html="modes.p1"><strong>CLI Agent Pool (CAP):</strong> route across Codex, Claude, OpenCode, ZCode, Qwen, MiniMax, Kimi, Ollama via <code>mixed</code> or <code>cap-*</code>.</li>
+              <li data-i18n-html="modes.p2"><strong>Durable SQLite Runs:</strong> transactional <code>runs.sqlite3</code> WAL ledger, isolated Git worktrees, and ff-only integration.</li>
+              <li data-i18n-html="modes.p3"><strong>Quota Recovery (QRP):</strong> automatic director checkpointing and verified host wake intent before quota limits.</li>
+              <li data-i18n-html="modes.p4"><strong>Baton Relay (BRP):</strong> circulate director baton across multiple CAP accounts with hashed tokens and failover watchdog.</li>
+            </ul>
+          </article>
+        </div>
+
+        <!-- Measured Cold-Takeover Benchmark -->
+        <div class="bench-panel">
+          <div class="bench-head">
+            <div>
+              <h3 data-i18n="bench.title">Measured 2-session cold-takeover A/B benchmark</h3>
+              <p class="bench-sub" data-i18n="bench.sub">Identical 3-feature repositories with an uncommitted mid-project interruption and zero-history cold takeover, measured from real OpenCode session counters (<code>opencode/deepseek-v4.1-flash-free</code>).</p>
+            </div>
+            <span class="pill pill-amber" data-i18n="bench.passBadge">100% hidden acceptance pass</span>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col" data-i18n="bench.thPhase">Session phase</th>
+                  <th scope="col" data-i18n="bench.thControl">Without Project Brain</th>
+                  <th scope="col" data-i18n="bench.thPb">With Project Brain 4.0.x</th>
+                  <th scope="col" data-i18n="bench.thDelta">Measured delta</th>
+                </tr>
+              </thead>
+              <tbody class="tabular">
+                <tr>
+                  <td data-i18n="bench.r1">Session 2 · Cold Takeover (0 history)</td>
+                  <td>10 turns · 15 tools · 163,812 tokens</td>
+                  <td>6 turns · 6 tools · 74,209 tokens</td>
+                  <td class="delta-good">-54.7% total · -33.2% non-cached · -60.0% tools</td>
+                </tr>
+                <tr>
+                  <td data-i18n="bench.r2">Combined 2 Sessions</td>
+                  <td>16 turns · 27 tools · 237,437 tokens</td>
+                  <td>13 turns · 19 tools · 164,285 tokens</td>
+                  <td class="delta-good">-30.8% total · -19.7% non-cached · -29.6% tools</td>
+                </tr>
+                <tr>
+                  <td data-i18n="bench.r3">Skill entry footprint (3.12 → 4.0)</td>
+                  <td>SKILL.md 6,358 B · WORKFLOW.md 29,250 B</td>
+                  <td>SKILL.md 4,160 B · WORKFLOW.md 16,064 B</td>
+                  <td class="delta-good">-34.6% entry · -45.1% workflow docs</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="bench-footnote" data-i18n="bench.note">Honest note: director CLI commands ran deterministically in the A/B harness (a live LLM director adds ~1.5k–2.5k tokens/session). Real billed-token savings vary by provider and model.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLI Agent Pool Companion Spotlight -->
+    <section id="pool" class="section">
+      <div class="wrap">
+        <div class="companion-panel">
+          <div class="companion-copy">
+            <h2 data-i18n="pool.title">Built to pair with CLI Agent Pool</h2>
+            <p class="lead-compact" data-i18n-html="pool.lead">
+              Project Brain stays 100% self-contained in <code>solo</code> and <code>native</code> modes.
+              When you want to pool multiple local AI CLIs — <strong>Codex, Claude Code, Antigravity, OpenCode, ZCode, Qwen, MiniMax, Kimi, Ollama, and LM Studio</strong> — pair it with our separate open-source companion <strong>CLI Agent Pool</strong>.
+            </p>
+            <ul class="check-list">
+              <li data-i18n-html="pool.f1"><strong>Clear separation of concerns:</strong> Project Brain owns Git memory, task plans, and proof; CLI Agent Pool owns local CLI adapters, live 5h/7d quotas, fail-closed pool walls, and zero-token-copy execution on <code>127.0.0.1</code>.</li>
+              <li data-i18n-html="pool.f2"><strong>Auto-connects on opt-in:</strong> configure your model pools once in CLI Agent Pool's local dashboard, then pick <code>mixed</code>, <code>cap-category</code>, <code>cap-catalog</code>, or <code>cap-pinned</code> in Project Brain.</li>
+              <li data-i18n-html="pool.f3"><strong>Zero silent paid fallback:</strong> locked billing tiers and quota floors protect your subscriptions.</li>
+            </ul>
+            <div class="companion-actions">
+              <a class="btn btn-primary" href="https://xperspective.github.io/cli-agent-pool/" target="_blank" rel="noopener noreferrer">
+                <span data-i18n="pool.ctaSite">Visit CLI Agent Pool Site</span>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              </a>
+              <a class="btn btn-outline" href="https://github.com/XPersPective/cli-agent-pool" target="_blank" rel="noopener noreferrer" data-i18n="pool.ctaGitHub">CLI Agent Pool on GitHub</a>
+              <a class="btn btn-ghost" href="https://github.com/XPersPective/cli-agent-pool/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="pool.ctaRelease">Latest Pool release</a>
+            </div>
+          </div>
+
+          <div class="companion-install">
+            <h3 data-i18n="pool.installTitle">Quick companion setup</h3>
+            <p class="muted-sm" data-i18n="pool.installReq">Requires Node.js 24.7+ &amp; Python 3.11+</p>
+            <div class="cmd-bar">
+              <span class="cmd-prompt" aria-hidden="true">$</span>
+              <code id="capCloneCmd">git clone https://github.com/XPersPective/cli-agent-pool.git</code>
+              <button type="button" class="copy-btn" data-copy-target="capCloneCmd" data-i18n="copy">Copy</button>
+            </div>
+            <div class="cmd-bar">
+              <span class="cmd-prompt" aria-hidden="true">$</span>
+              <code id="capSetupCmd">cd cli-agent-pool &amp;&amp; npm ci --ignore-scripts &amp;&amp; npm run setup</code>
+              <button type="button" class="copy-btn" data-copy-target="capSetupCmd" data-i18n="copy">Copy</button>
+            </div>
+            <p class="muted-sm" data-i18n="pool.installNote">Automatically discovers installed AI CLIs, installs desktop shortcuts, and auto-starts on demand when Project Brain or MCP sends a job.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Install & Daily Usage -->
+    <section id="install" class="section surface-band">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 data-i18n="install.title">Install in under a minute</h2>
+          <p class="section-sub" data-i18n="install.sub">Only Git and Python 3.8+ required. Existing Project Brain 1.x–3.x repositories upgrade automatically with untouched raw backups.</p>
+        </div>
+
+        <div class="install-grid">
+          <div class="install-card">
+            <h3>Claude Code</h3>
+            <div class="cmd-bar">
+              <code id="cmd-claude-1">/plugin marketplace add XPersPective/project-brain</code>
+              <button type="button" class="copy-btn" data-copy-target="cmd-claude-1" data-i18n="copy">Copy</button>
+            </div>
+            <div class="cmd-bar">
+              <code id="cmd-claude-2">/plugin install project-brain@project-brain</code>
+              <button type="button" class="copy-btn" data-copy-target="cmd-claude-2" data-i18n="copy">Copy</button>
+            </div>
+          </div>
+
+          <div class="install-card">
+            <h3>Codex</h3>
+            <div class="cmd-bar">
+              <code id="cmd-codex-1">codex plugin marketplace add XPersPective/project-brain</code>
+              <button type="button" class="copy-btn" data-copy-target="cmd-codex-1" data-i18n="copy">Copy</button>
+            </div>
+            <div class="cmd-bar">
+              <code id="cmd-codex-2">codex plugin add project-brain@project-brain</code>
+              <button type="button" class="copy-btn" data-copy-target="cmd-codex-2" data-i18n="copy">Copy</button>
+            </div>
+          </div>
+
+          <div class="install-card">
+            <h3 data-i18n="install.skillsTitle">Any Agent Skills tool</h3>
+            <div class="cmd-bar">
+              <code id="cmd-npx">npx skills add XPersPective/project-brain</code>
+              <button type="button" class="copy-btn" data-copy-target="cmd-npx" data-i18n="copy">Copy</button>
+            </div>
+            <p class="muted-sm" data-i18n-html="install.skillsNote">Also compatible with Antigravity, OpenCode, Cursor, Gemini CLI, and Skills Manager.</p>
+          </div>
+
+          <div class="install-card">
+            <h3 data-i18n="install.manualTitle">Manual install</h3>
+            <p class="muted-sm" data-i18n-html="install.manualDesc">Download the <a href="https://github.com/XPersPective/project-brain/releases/latest" target="_blank" rel="noopener noreferrer">latest release ZIP</a> and copy <code>skills/project-brain/</code> into <code>~/.claude/skills/</code>, <code>~/.codex/skills/</code>, <code>~/.gemini/config/skills/</code>, or <code>~/.agents/skills/</code>.</p>
+            <p class="muted-sm" data-i18n-html="install.pointerNote"><code>brain.py init</code> appends a short pointer to your project's <code>AGENTS.md</code> (and existing <code>CLAUDE.md</code> / <code>GEMINI.md</code>) so every agent loads it automatically.</p>
+          </div>
+        </div>
+
+        <!-- Daily Usage Table -->
+        <div class="usage-block">
+          <h3 data-i18n="use.title">How you talk to your agent day-to-day</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col" data-i18n="use.thSay">You say</th>
+                  <th scope="col" data-i18n="use.thDo">What the agent does</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>“set up project brain” / <code>/project-brain</code></td>
+                  <td data-i18n="use.r1">Maps the repo once, interviews you to lock the Goal, and writes target + executable task roadmap.</td>
+                </tr>
+                <tr>
+                  <td>“continue” / “devam et”</td>
+                  <td data-i18n="use.r2">Boots from Git, confirms session defaults in 1 line, executes verified tasks in order, and commits each checkpoint.</td>
+                </tr>
+                <tr>
+                  <td data-i18n="use.r3Say">A new request mid-way</td>
+                  <td data-i18n="use.r3">Captures it via intake as a P1 task and completes it plus prerequisites while keeping unrelated backlog untouched.</td>
+                </tr>
+                <tr>
+                  <td>“where were we?” / “nerede kaldık?”</td>
+                  <td data-i18n="use.r4">Runs read-only boot / board / brief (≤4 KiB) to report exact progress without altering session state.</td>
+                </tr>
+                <tr>
+                  <td>“hide board” / “ilerleme panosunu gösterme”</td>
+                  <td data-i18n="use.r5">Saves board: off in config.yaml via PB board off; restore anytime with “show board” / “ilerleme panosunu göster”.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Security, Privacy & Honest Limits -->
+    <section id="limits" class="section">
+      <div class="wrap limits-grid">
+        <div>
+          <h2 data-i18n="sec.title">Security &amp; privacy by design</h2>
+          <ul class="check-list">
+            <li data-i18n-html="sec.s1"><strong>100% local, zero telemetry:</strong> no hosted server, no account, no analytics cookies, and no background data collection.</li>
+            <li data-i18n-html="sec.s2"><strong>Zero secrets in Git:</strong> Brain stores only a symbolic reference (<code>security --ref none|&lt;alias&gt;</code>), masks known API keys/JWTs/PEMs before hashing logs, and blocks staged credentials, symlinks, and private paths.</li>
+            <li data-i18n-html="sec.s3"><strong>No credential delegation:</strong> secret-bearing tasks never delegate to external workers and run only through an explicitly bound host adapter.</li>
+            <li data-i18n-html="sec.s4"><strong>Human Git identity only:</strong> commits always use your existing Git identity — never AI authors, <code>Co-authored-by</code> lines, or bot signatures.</li>
+          </ul>
+          <a class="text-link" href="https://github.com/XPersPective/project-brain/blob/master/PRIVACY.md" target="_blank" rel="noopener noreferrer" data-i18n="sec.link">Read PRIVACY.md →</a>
+        </div>
+
+        <div>
+          <h2 data-i18n="limits.title">Honest engineering limits</h2>
+          <ul class="limit-list">
+            <li data-i18n="limits.l1">Digests prove freshness against recorded files and inputs, not software truth or product taste.</li>
+            <li data-i18n="limits.l2">Review and approval records are structured protocol logs, not cryptographically authenticated identity.</li>
+            <li data-i18n="limits.l3">ProcessTree bounds child process lifetimes on check execution; it is not an OS filesystem or network sandbox.</li>
+            <li data-i18n="limits.l4">Secret regex masking and staged-byte scans are defense-in-depth, not universal DLP.</li>
+            <li data-i18n="limits.l5">Percentage quotas cannot guarantee billed-token budgets; native host hooks and counters depend on your host agent.</li>
+            <li data-i18n="limits.l6">App-store publishing, code signing, and store uploads remain strictly outside scope.</li>
+          </ul>
+          <a class="text-link" href="https://github.com/XPersPective/project-brain/blob/master/docs/VERIFICATION.md" target="_blank" rel="noopener noreferrer" data-i18n="limits.link">Read full VERIFICATION.md →</a>
+        </div>
+      </div>
     </section>
   </main>
 
-  <footer class="wrap foot">
-    <p>MIT © XPersPective · <a href="https://github.com/XPersPective/project-brain">Project Brain Source</a> ·
-      <a href="https://github.com/XPersPective/cli-agent-pool">CLI Agent Pool</a> ·
-      <a href="https://github.com/XPersPective/project-brain/blob/master/CHANGELOG.md">Changelog</a> ·
-      <a href="https://github.com/XPersPective/project-brain/issues">Issues</a></p>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <img src="assets/icon.png" alt="" width="24" height="24">
+        <span><strong>Project Brain</strong> · MIT © XPersPective</span>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="https://github.com/XPersPective/project-brain" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/XPersPective/project-brain/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="foot.releases">Releases</a>
+        <a href="https://xperspective.github.io/cli-agent-pool/" target="_blank" rel="noopener noreferrer">CLI Agent Pool Site</a>
+        <a href="https://github.com/XPersPective/cli-agent-pool" target="_blank" rel="noopener noreferrer">CLI Agent Pool GitHub</a>
+        <a href="https://github.com/XPersPective/project-brain/blob/master/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a>
+        <a href="https://github.com/XPersPective/project-brain/blob/master/PRIVACY.md" target="_blank" rel="noopener noreferrer" data-i18n="foot.privacy">Privacy</a>
+        <a href="https://github.com/XPersPective/project-brain/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+      </nav>
+    </div>
   </footer>
 
-  <script>
-    for (const button of document.querySelectorAll("button.copy")) {
-      button.addEventListener("click", async () => {
-        const text = button.previousElementSibling.textContent;
-        try {
-          await navigator.clipboard.writeText(text);
-          button.textContent = "Copied";
-        } catch {
-          button.textContent = "Select & copy";
-        }
-        setTimeout(() => { button.textContent = "Copy"; }, 1600);
-      });
-    }
-  </script>
+  <script src="app.js" defer></script>
 </body>
 </html>
